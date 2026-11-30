@@ -80,10 +80,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
 const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const st={key:L('key',''),pl:L('pl',{}),recent:L('recent',[])};
+const st={key:L('key',''),proxy:L('proxy',''),pl:L('pl',{}),recent:L('recent',[])};
 if(!st.pl['Beğendiklerim'])st.pl['Beğendiklerim']=[];
 const FAV='Beğendiklerim';
-function save(){try{localStorage.setItem('key',JSON.stringify(st.key));localStorage.setItem('pl',JSON.stringify(st.pl));localStorage.setItem('recent',JSON.stringify(st.recent))}catch(e){}}
+function save(){try{localStorage.setItem('key',JSON.stringify(st.key));localStorage.setItem('proxy',JSON.stringify(st.proxy));localStorage.setItem('pl',JSON.stringify(st.pl));localStorage.setItem('recent',JSON.stringify(st.recent))}catch(e){}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -178,8 +178,12 @@ const tr=(j.files||[]).filter(f=>/\.(mp3|m4a)$/i.test(f.name)&&!/_64kb\.mp3$/i.t
 cur=()=>detail(t,tr.length+' parça',tr);cur()}catch(e){m.append(el('<p class="sub">Yüklenemedi</p>'))}}
 // TorBox
 let tbCache=null,tbPend=[];
+const pxy=()=>st.proxy.replace(/\/+$/,'');
+const TBM=p=>(st.proxy?pxy()+'/api/':'https://api.torbox.app/')+p;
+const TBS=p=>(st.proxy?pxy()+'/search/':'https://search-api.torbox.app/')+p;
+async function tbf(u,o){try{return await fetch(u,o)}catch(e){throw new Error(st.proxy?'Aracı sunucuya ulaşılamadı. Adresi kontrol et':'Tarayıcı bağlantıyı engelledi. ⚙︎ ayarlarından aracı sunucu adresi ekle')}}
 async function tbLib(force){if(!st.key)throw new Error('TorBox anahtarı girilmemiş (sağ üstte ⚙︎)');if(tbCache&&!force)return tbCache;
-const r=await fetch('https://api.torbox.app/v1/api/torrents/mylist?bypass_cache=true',{headers:{Authorization:'Bearer '+st.key}});
+const r=await tbf(TBM('v1/api/torrents/mylist?bypass_cache=true'),{headers:{Authorization:'Bearer '+st.key}});
 if(!r.ok)throw new Error('TorBox yanıt vermedi ('+r.status+')');const j=await r.json();
 const all=j.data||[];tbPend=all.filter(t=>t.download_finished===false&&(t.progress||0)<1);
 tbCache=all.filter(t=>!tbPend.includes(t)).map(t=>({id:t.id,name:t.name,files:(t.files||[]).filter(f=>/\.(mp3|m4a|aac|flac|wav)$/i.test(f.name)).sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}))})).filter(t=>t.files.length);return tbCache}
@@ -187,12 +191,12 @@ const tbTrack=(t,f)=>({id:`tb:${t.id}:${f.id}`,t:(f.short_name||f.name.split('/'
 const tbAlbum=t=>({album:1,t:t.name,a:t.files.length+' parça',open:()=>show(()=>detail(t.name,t.files.length+' parça',t.files.map(f=>tbTrack(t,f))))});
 async function tbAdd(magnet){if(!st.key)throw new Error('Önce ⚙︎ ile TorBox anahtarını gir');
 const fd=new FormData();fd.append('magnet',magnet);fd.append('seed','1');fd.append('allow_zip','false');
-const r=await fetch('https://api.torbox.app/v1/api/torrents/createtorrent',{method:'POST',headers:{Authorization:'Bearer '+st.key},body:fd});
+const r=await tbf(TBM('v1/api/torrents/createtorrent'),{method:'POST',headers:{Authorization:'Bearer '+st.key},body:fd});
 const j=await r.json().catch(()=>({}));
 if(!r.ok||j.success===false)throw new Error(j.detail||j.error||'Eklenemedi ('+r.status+')');tbCache=null;return j}
 const sz=n=>!n?'':n>=1e9?(n/1e9).toFixed(1)+' GB':Math.round(n/1e6)+' MB';
 async function sTor(q){if(!st.key)throw new Error('Önce ⚙︎ ile TorBox anahtarını gir');
-const r=await fetch(`https://search-api.torbox.app/torrents/search/${encodeURIComponent(q)}?metadata=false&check_cache=true`,{headers:{Authorization:'Bearer '+st.key}});
+const r=await tbf(TBS(`torrents/search/${encodeURIComponent(q)}?metadata=false&check_cache=true`),{headers:{Authorization:'Bearer '+st.key}});
 if(!r.ok)throw new Error('TorBox arama yanıt vermedi ('+r.status+'). Planın arama özelliğini desteklemiyor olabilir.');
 const j=await r.json();const a=(j.data&&j.data.torrents)||[];
 return a.slice(0,30).map(x=>({tor:1,t:x.title||x.raw_title||'Torrent',a:[x.cached?'⚡ hazır':'',sz(x.size),x.last_known_seeders!=null?x.last_known_seeders+' seed':''].filter(Boolean).join(' · '),magnet:x.magnet||('magnet:?xt=urn:btih:'+x.hash)}))}
@@ -251,7 +255,10 @@ $('#gear').onclick=()=>{const w=document.createElement('div');
 w.append(el('<h3 style="margin-top:0">TorBox API anahtarı</h3>'));
 const i=el(`<input type="password" placeholder="API anahtarı" value="${esc(st.key)}">`);w.append(i);
 w.append(el('<p class="sub">Anahtar sadece bu telefonda saklanır. TorBox → Settings bölümünden alınır.</p>'));
-const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
+w.append(el('<h3>Aracı sunucu adresi (isteğe bağlı)</h3>'));
+const px=el(`<input type="text" placeholder="https://xxxx.workers.dev" value="${esc(st.proxy)}" autocapitalize="off" autocorrect="off">`);w.append(px);
+w.append(el('<p class="sub">Arama ve ekleme “Load failed” hatası verirse buraya Cloudflare Worker adresini yaz.</p>'));
+const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();st.proxy=px.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTab('home');
