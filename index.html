@@ -234,7 +234,7 @@ const out=el('<div id="res"></div>');m.append(out);
 inp.onkeydown=e=>{if(e.key==='Enter'){sres.q=inp.value;inp.blur();doSearch()}};renderRes()}
 async function doSearch(){const q=sres.q.trim();if(!q)return;const out=$('#res');out.innerHTML='<p class="sub">Aranıyor…</p>';
 const keys=sres.f==='all'?['au','jm','ia','rb','tb'].filter(k=>k!=='jm'||st.jam):[sres.f];
-sres.secs=await Promise.all(keys.map(async k=>{let items=[],err='';try{items=await SRC[k][1](q)}catch(e){err=e.message||String(e)}return{n:SRC[k][0],items,err}}));renderRes()}
+sres.secs=await Promise.all(keys.map(async k=>{let items=[],err='';try{items=await Promise.race([SRC[k][1](q),new Promise((_,no)=>setTimeout(()=>no(new Error('Zaman aşımı: kaynağa ulaşılamıyor')),12000))])}catch(e){err=e.message||String(e)}return{n:SRC[k][0],items,err}}));renderRes()}
 function renderRes(){const out=$('#res');if(!out)return;out.innerHTML='';
 sres.secs.forEach(s=>{out.append(el(`<h3>${esc(s.n)}</h3>`));
 if(s.err&&!s.items.length){out.append(el(`<p class="sub">${esc(s.err)}</p>`));return}
