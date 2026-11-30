@@ -174,8 +174,11 @@ async function sAu(q){const r=await fetch(`https://api.audius.co/v1/tracks/searc
 // Jamendo
 async function sJM(q){if(!st.jam)throw new Error('Jamendo anahtarı yok (sağ üstte ⚙︎)');
 const r=await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(st.jam)}&format=json&limit=25&search=${encodeURIComponent(q)}&audioformat=mp32&imagesize=200`);
-const j=await r.json();if(j.headers&&j.headers.status==='failed')throw new Error(j.headers.error_message||'Jamendo hatası');
-return(j.results||[]).filter(x=>x.audio).map(x=>({id:'jm:'+x.id,t:x.name,a:x.artist_name,img:x.image||'',url:x.audio}))}
+const j=await r.json();const h=j.headers||{};
+if(h.status==='failed')throw new Error(h.error_message||'Jamendo hatası');
+const a=(j.results||[]).map(x=>({id:'jm:'+x.id,t:x.name,a:x.artist_name,img:x.image||'',url:x.audio||`https://api.jamendo.com/v3.0/tracks/file/?client_id=${encodeURIComponent(st.jam)}&id=${x.id}&action=stream&audioformat=mp32`}));
+if(!a.length)throw new Error('Jamendo boş döndü: '+JSON.stringify(h).slice(0,180));
+return a}
 // Internet Archive
 async function sIA(q){const r=await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent('('+q+') AND mediatype:audio')}&fl[]=identifier&fl[]=title&fl[]=creator&rows=20&output=json`);const j=await r.json();
 return(j.response.docs||[]).map(d=>({album:1,t:d.title||d.identifier,a:[].concat(d.creator||'Internet Archive').join(', '),img:'https://archive.org/services/img/'+d.identifier,open:()=>iaOpen(d.identifier,d.title||d.identifier)}))}
