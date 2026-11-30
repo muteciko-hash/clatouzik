@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#25282c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,66 +10,84 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Müzik</title>
 <style>
-:root{--g:#1db954;--b:#121212;--s:#a7a7a7}
+:root{--bg:#25282c;--c1:#2c3035;--c2:#23262a;--lo:#17191c;--hi:#32373d;--ac:#e8470f;--ac2:#ff6a2b;--s:#8b9097}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--b);color:#fff;font:15px -apple-system,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+body{margin:0;background:var(--bg);color:#fff;font:15px -apple-system,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
 button{font:inherit;color:inherit;background:none;border:0;padding:8px}
-#top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
-#top h1{margin:0;font-size:26px}
-#gear{font-size:22px}
-#main{padding:8px 16px 180px}
-h2{margin:6px 0 2px;font-size:24px}
-h3{margin:22px 0 6px;font-size:17px}
-.sub{color:var(--s);margin:2px 0 10px;font-size:13px}
-.row{display:flex;align-items:center;gap:12px;padding:7px 0}
-.art{width:48px;height:48px;border-radius:6px;background:linear-gradient(135deg,#2a5298,#6a3093);position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.cb{width:42px;height:42px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:4px 4px 9px var(--lo),-3px -3px 8px var(--hi);font-size:15px;color:#d4d7db;flex:none}
+.cb.sm{width:34px;height:34px;font-size:11px}
+.cb.ac{background:linear-gradient(145deg,var(--ac2),var(--ac));color:#fff}
+#top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 4px}
+#top h1{margin:0;font-size:28px;font-weight:700}
+#gear{font-size:18px}
+#main{padding:10px 20px 240px}
+h2{margin:0;font-size:26px}
+h3{margin:24px 0 8px;font-size:15px;color:#c8ccd1;font-weight:600}
+.sub{color:var(--s);margin:3px 0 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0}
+.num{width:20px;text-align:center;color:var(--s);font-size:13px;flex:none}
+.art{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#3a3f47,#2a2e33);color:var(--ac2);position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .meta{flex:1;min-width:0}
 .meta b,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta small{color:var(--s);font-size:13px;margin-top:2px}
-.more{font-size:22px;color:var(--s)}
-input[type=search],input[type=password],input[type=text]{width:100%;padding:12px 14px;border-radius:8px;border:0;background:#2a2a2a;color:#fff;font-size:16px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
-.chips button{background:#2a2a2a;border-radius:20px;padding:7px 14px;white-space:nowrap;font-size:14px}
-.chips .on{background:var(--g);color:#000}
-.bar{display:flex;gap:10px;margin:8px 0 12px}
-.bar button{background:#2a2a2a;border-radius:22px;padding:10px 18px}
-.bar .pri{background:var(--g);color:#000;font-weight:600}
+.meta b{font-weight:600}
+.meta small{color:var(--s);font-size:13px;margin-top:3px}
+.more{font-size:20px;color:var(--s);padding:4px 8px}
+.card{border-radius:22px;padding:16px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:7px 7px 16px var(--lo),-4px -4px 12px var(--hi)}
+.feat{display:flex;flex-direction:column;gap:30px;margin:12px 0 4px}
+.feat .tr{display:flex;justify-content:space-between;align-items:flex-end}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
+.lnk{color:var(--s);font-size:13px;padding:4px 0}
+input[type=search],input[type=password],input[type=text]{width:100%;padding:13px 16px;border-radius:16px;border:0;background:#23262a;box-shadow:inset 3px 3px 8px var(--lo),inset -2px -2px 6px var(--hi);color:#fff;font-size:16px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:14px 4px 12px}
+.chips button{border-radius:20px;padding:8px 16px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:3px 3px 8px var(--lo),-2px -2px 6px var(--hi);color:#c8ccd1;font-size:14px;white-space:nowrap}
+.chips .on{background:linear-gradient(145deg,var(--ac2),var(--ac));color:#fff}
+.bar{display:flex;gap:12px;margin:10px 4px 14px;flex-wrap:wrap}
+.bar button{border-radius:22px;padding:10px 18px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:3px 3px 8px var(--lo),-2px -2px 6px var(--hi)}
+.bar .pri{background:linear-gradient(145deg,var(--ac2),var(--ac));color:#fff;font-weight:600}
 .back{color:var(--s);padding-left:0}
-#mini{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));background:#2b2b3a;border-radius:10px;display:flex;align-items:center;gap:10px;padding:6px 8px}
-#mini .art{width:40px;height:40px}
-#mpp{font-size:24px}
-#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #222}
-#tabs button{flex:1;padding:8px 0 6px;font-size:11px;color:var(--s)}
-#tabs i{display:block;font-style:normal;font-size:20px}
-#tabs .on{color:#fff}
-#full{position:fixed;inset:0;background:linear-gradient(#3a3a5a,#121212 70%);transform:translateY(100%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;z-index:5}
+.shuf{position:fixed;left:24px;right:24px;bottom:calc(150px + env(safe-area-inset-bottom));height:52px;border-radius:26px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:#fff;font-weight:700;letter-spacing:2px;font-size:13px;box-shadow:0 8px 20px #0008;z-index:3}
+#mini{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));border-radius:20px;display:flex;align-items:center;gap:10px;padding:14px 10px 10px 12px;overflow:hidden;background:linear-gradient(145deg,#2d3136,#24272b);box-shadow:6px 6px 16px #15171a,-3px -3px 10px #30353b}
+#mini .art{width:38px;height:38px;border-radius:10px}
+#mini .cb{width:36px;height:36px;font-size:13px}
+#mini .cb.ac{width:40px;height:40px}
+#mprog{position:absolute;left:0;right:0;top:0;height:3px;background:#1b1d20}
+#mprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#202327;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 16px #1a1c1f}
+#tabs button{flex:1;padding:10px 0 8px;font-size:11px;color:var(--s)}
+#tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 3px}
+#tabs .on{color:var(--ac2)}
+#full{position:fixed;inset:0;background:linear-gradient(#2e3238,#1d2024 75%);transform:translateY(100%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;z-index:5}
 #full.open{transform:none}
-#fart{width:100%;max-width:340px;aspect-ratio:1;height:auto;margin:16px auto;border-radius:10px;font-size:90px}
+#fart{width:100%;max-width:330px;aspect-ratio:1;height:auto;margin:16px auto;border-radius:30px;font-size:90px;box-shadow:10px 10px 24px #15171a,-6px -6px 18px #343940}
 .ft{display:flex;align-items:center;gap:10px}
-.ft b{font-size:20px}
-#seek{width:100%;margin:14px 0 2px;accent-color:var(--g)}
+.ft b{font-size:21px}
+#seek{width:100%;margin:14px 0 2px;accent-color:var(--ac)}
 .tm{display:flex;justify-content:space-between;color:var(--s);font-size:12px}
 .ctl{display:flex;justify-content:space-around;align-items:center;margin-top:18px}
-.ctl button{font-size:30px}
-#fpp{font-size:56px}
+.ctl button{font-size:28px}
+#fpp{width:76px;height:76px;border-radius:50%;padding:0;font-size:30px;color:#fff;background:linear-gradient(145deg,var(--ac2),var(--ac));box-shadow:5px 5px 14px #15171a,-3px -3px 10px #343940}
 #sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:9}
 #sheet.open{display:flex}
-#sheet>div{background:#242424;width:100%;border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
-#sheet .it{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #333}
+#sheet>div{background:#2a2e33;width:100%;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
+#sheet .it{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #353a40}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:#000;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90%}
 #toast.on{opacity:1}
 </style></head><body>
-<div id="top"><h1 id="ttl"></h1><button id="gear">⚙︎</button></div>
+<div id="top"><h1 id="ttl"></h1><button class="cb" id="gear">⚙︎</button></div>
 <div id="main"></div>
-<div id="mini"><div class="art" id="mart"></div><div class="meta"><b id="mt">Parça seçilmedi</b><small id="ma"></small></div><button id="mpp">▶</button></div>
+<div id="mini"><div id="mprog"><i></i></div><div class="art" id="mart"></div><div class="meta"><b id="mt">Parça seçilmedi</b><small id="ma"></small></div><button class="cb" id="mprev">⏮</button><button class="cb ac" id="mpp">▶</button><button class="cb" id="mnext">⏭</button></div>
 <nav id="tabs">
-<button data-t="home"><i>🏠</i>Ana</button><button data-t="search"><i>🔍</i>Ara</button><button data-t="lib"><i>📚</i>Kütüphane</button><button data-t="radio"><i>📻</i>Radyo</button>
+<button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Ana</button>
+<button data-t="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Ara</button>
+<button data-t="lib"><svg viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>Kütüphane</button>
+<button data-t="radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><circle cx="15" cy="14" r="3"/><path d="M7 14h2M6 4l12 4"/></svg>Radyo</button>
 </nav>
 <div id="full">
 <button id="fclose" style="align-self:flex-start;font-size:26px">⌄</button>
 <div class="art" id="fart"></div>
-<div class="ft"><div class="meta"><b id="ft"></b><small id="fa"></small></div><button id="flike" style="font-size:26px">♡</button></div>
+<div class="ft"><div class="meta"><b id="ft"></b><small id="fa"></small></div><button class="cb" id="flike">♡</button></div>
 <div id="seekw"><input type="range" id="seek" min="0" max="1000" value="0"><div class="tm"><span id="tc">0:00</span><span id="td">0:00</span></div></div>
 <div class="ctl"><button id="fprev">⏮</button><button id="fpp">▶</button><button id="fnext">⏭</button></div>
 <button id="fsleep" style="margin:16px auto 0;color:var(--s)">😴 Uyku zamanlayıcı: kapalı</button>
@@ -114,19 +132,17 @@ menuSheet(t.t,it)}
 
 /* ---------- satırlar ---------- */
 function row(t,list,i,ctx){
-const r=el(`<div class="row"><div class="art">${artH(t)}</div><div class="meta"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></div><button class="more">⋯</button></div>`);
+const r=el(`<div class="row">${t.img?`<div class="art">${artH(t)}</div>`:`<span class="num">${i+1}</span>`}<div class="meta"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></div><button class="more">⋯</button><span class="cb sm">▶</span></div>`);
 r.onclick=e=>{if(e.target.closest('.more'))menu(t,ctx);else play(list,i)};return r}
-function albumRow(a){const r=el(`<div class="row"><div class="art">${artH(a)}</div><div class="meta"><b>${esc(a.t)}</b><small>${esc(a.a)}</small></div><span class="more">›</span></div>`);r.onclick=a.open;return r}
-function torRow(x){const r=el(`<div class="row"><div class="art">${artH(x)}</div><div class="meta"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></div><button class="more" style="color:var(--g)">＋ Ekle</button></div>`);
-r.querySelector('button').onclick=async()=>{toast('Ekleniyor…');try{await tbAdd(x.magnet);toast('TorBox’a eklendi. Kütüphane’den takip et')}catch(e){toast(e.message||'Eklenemedi')}};return r}
+function albumRow(a){const r=el(`<div class="row"><div class="art">${artH(a)}</div><div class="meta"><b>${esc(a.t)}</b><small>${esc(a.a)}</small></div><span class="cb sm">›</span></div>`);r.onclick=a.open;return r}
 function detail(name,sub,tracks,ctx){
-const m=page('',1);m.append(el(`<h2>${esc(name)}</h2>`),el(`<p class="sub">${esc(sub)}</p>`));
-const bar=el('<div class="bar"><button class="pri">▶ Çal</button><button>⤮ Karıştır</button></div>');
-bar.children[0].onclick=()=>play(tracks,0);bar.children[1].onclick=()=>play(shuffle(tracks.slice()),0);
-if(ctx&&ctx.name&&ctx.name!==FAV){const d=el('<button>Listeyi sil</button>');d.onclick=()=>{if(confirm('Liste silinsin mi?')){delete st.pl[ctx.name];save();back()}};bar.append(d)}
-m.append(bar);
+const m=page('',1);
+const hd=el(`<div class="hd"><div class="meta"><h2>${esc(name)}</h2><p class="sub" style="margin:4px 0 0">${esc(sub)}</p></div><button class="cb ac">▶</button></div>`);
+hd.querySelector('button').onclick=()=>play(tracks,0);m.append(hd);
+if(ctx&&ctx.name&&ctx.name!==FAV){const d=el('<button class="lnk">Listeyi sil</button>');d.onclick=()=>{if(confirm('Liste silinsin mi?')){delete st.pl[ctx.name];save();back()}};m.append(d)}
 if(!tracks.length)m.append(el('<p class="sub">Burada henüz parça yok.</p>'));
-tracks.forEach((t,i)=>m.append(row(t,tracks,i,ctx)))}
+tracks.forEach((t,i)=>m.append(row(t,tracks,i,ctx)));
+if(tracks.length){const sh=el('<button class="shuf">SHUFFLE</button>');sh.onclick=()=>play(shuffle(tracks.slice()),0);m.append(sh)}}
 const plView=n=>detail(n,st.pl[n].length+' parça',st.pl[n],{name:n});
 
 /* ---------- oynatıcı ---------- */
@@ -147,7 +163,7 @@ rcT=setTimeout(()=>{if(queue[qi]===t){audio.src=srcOf(t);audio.play().catch(()=>
 function next(){if(qi<queue.length-1){qi++;load()}else if(queue[qi]&&queue[qi].live&&queue.length>1){qi=0;load()}}
 function prev(){const t=queue[qi];if(t&&t.live){if(qi>0){qi--;load()}return}if(audio.currentTime>3||qi<=0)audio.currentTime=0;else{qi--;load()}}
 function likeUI(){const t=queue[qi];$('#flike').textContent=t&&isLiked(t)?'♥':'♡';$('#flike').style.color=t&&isLiked(t)?'var(--g)':''}
-function ui(t){$('#mt').textContent=t.t;$('#ma').textContent=t.a;$('#mart').innerHTML=artH(t);$('#fart').innerHTML=artH(t);$('#ft').textContent=t.t;$('#fa').textContent=t.a;$('#seekw').style.visibility=t.live?'hidden':'visible';likeUI()}
+function ui(t){$('#mprog i').style.width='0';$('#mt').textContent=t.t;$('#ma').textContent=t.a;$('#mart').innerHTML=artH(t);$('#fart').innerHTML=artH(t);$('#ft').textContent=t.t;$('#fa').textContent=t.a;$('#seekw').style.visibility=t.live?'hidden':'visible';likeUI()}
 function meta(t){if(!('mediaSession'in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,artwork:t.img?[{src:t.img}]:[]})}
 if('mediaSession'in navigator){const M=navigator.mediaSession;
 M.setActionHandler('play',()=>audio.play());M.setActionHandler('pause',()=>audio.pause());
@@ -156,10 +172,11 @@ try{M.setActionHandler('seekto',e=>{audio.currentTime=e.seekTime})}catch(e){}}
 const pp=()=>{const p=audio.paused?'▶':'⏸';$('#mpp').textContent=p;$('#fpp').textContent=p};
 audio.onplay=pp;audio.onpause=pp;audio.onended=()=>{const t=queue[qi];if(t&&t.live)reconnect();else next()};audio.onplaying=()=>{rc=0};
 audio.onerror=()=>{if(reconnect())return;if(queue[qi])toast('Çalınamadı'+(queue[qi].tb?' (anahtarı kontrol et)':''))};
-audio.ontimeupdate=()=>{const d=audio.duration;if(isFinite(d)&&d>0){if(document.activeElement!==$('#seek'))$('#seek').value=audio.currentTime/d*1000;$('#tc').textContent=fmt(audio.currentTime);$('#td').textContent=fmt(d)}};
+audio.ontimeupdate=()=>{const d=audio.duration;if(isFinite(d)&&d>0){$('#mprog i').style.width=(audio.currentTime/d*100)+'%';if(document.activeElement!==$('#seek'))$('#seek').value=audio.currentTime/d*1000;$('#tc').textContent=fmt(audio.currentTime);$('#td').textContent=fmt(d)}};
 $('#seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=e.target.value/1000*audio.duration};
 const toggle=()=>{if(!audio.src)return;audio.paused?audio.play():audio.pause()};
 $('#mpp').onclick=e=>{e.stopPropagation();toggle()};$('#fpp').onclick=toggle;
+$('#mprev').onclick=e=>{e.stopPropagation();prev()};$('#mnext').onclick=e=>{e.stopPropagation();next()};
 $('#fnext').onclick=next;$('#fprev').onclick=prev;
 $('#flike').onclick=()=>{if(queue[qi])toggleLike(queue[qi])};
 $('#mini').onclick=()=>$('#full').classList.add('open');
@@ -252,7 +269,11 @@ function libView(){const m=page('Kütüphane');
 const nb=el('<div class="bar"><button class="pri">＋ Yeni liste</button><button>🧲 Magnet ekle</button></div>');nb.children[0].onclick=()=>{if(newList())cur()};
 nb.children[1].onclick=async()=>{const g=(prompt('Magnet linkini yapıştır')||'').trim();if(!g)return;if(!g.startsWith('magnet:')){toast('Geçerli bir magnet linki değil');return}
 try{await tbAdd(g);toast('TorBox’a eklendi');cur()}catch(e){toast(e.message||'Eklenemedi')}};m.append(nb);
-Object.keys(st.pl).forEach(n=>{const r=el(`<div class="row"><div class="art">${n===FAV?'♥':esc(n[0].toUpperCase())}</div><div class="meta"><b>${esc(n)}</b><small>${st.pl[n].length} parça</small></div><span class="more">›</span></div>`);r.onclick=()=>show(()=>plView(n));m.append(r)});
+const ff=el(`<div class="card feat"><div class="cb ac" style="width:46px;height:46px;font-size:18px">♥</div><div class="tr"><div class="meta"><b>${FAV}</b></div><small class="sub" style="margin:0">${st.pl[FAV].length} parça</small></div></div>`);
+ff.onclick=()=>show(()=>plView(FAV));m.append(ff);
+const oth=Object.keys(st.pl).filter(n=>n!==FAV);
+if(oth.length){m.append(el('<h3>Listelerim</h3>'));const g=el('<div class="grid"></div>');
+oth.forEach(n=>{const c=el(`<div class="card"><div class="cb">♪</div><div class="meta" style="margin-top:26px"><b>${esc(n)}</b><small>${st.pl[n].length} parça</small></div></div>`);c.onclick=()=>show(()=>plView(n));g.append(c)});m.append(g)}
 m.append(el('<h3>TorBox</h3>'));const box=el('<div><p class="sub">Yükleniyor…</p></div>');m.append(box);
 tbLib(true).then(l=>{box.innerHTML='';if(tbPend.length){box.append(el('<h3 style="margin-top:6px">İndiriliyor</h3>'));tbPend.forEach(t=>box.append(el(`<div class="row"><div class="art">⏳</div><div class="meta"><b>${esc(t.name)}</b><small>%${Math.round((t.progress||0)*100)} · ${esc(t.download_state||'')}</small></div></div>`)));box.append(el('<p class="sub">Güncellemek için Kütüphane sekmesine tekrar dokun.</p>'))}
 if(!l.length&&!tbPend.length)box.innerHTML='<p class="sub">Hesabında henüz ses dosyası yok. Ara → Torrent ile veya 🧲 Magnet ekle ile müzik ekleyebilirsin.</p>';l.forEach(t=>box.append(albumRow(tbAlbum(t))))}).catch(e=>box.innerHTML=`<p class="sub">${esc(e.message||e)}</p>`)}
