@@ -80,10 +80,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
 const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const st={key:L('key',''),proxy:L('proxy',''),pl:L('pl',{}),recent:L('recent',[])};
+const st={key:L('key',''),proxy:L('proxy',''),jam:L('jam',''),pl:L('pl',{}),recent:L('recent',[])};
 if(!st.pl['Beğendiklerim'])st.pl['Beğendiklerim']=[];
 const FAV='Beğendiklerim';
-function save(){try{localStorage.setItem('key',JSON.stringify(st.key));localStorage.setItem('proxy',JSON.stringify(st.proxy));localStorage.setItem('pl',JSON.stringify(st.pl));localStorage.setItem('recent',JSON.stringify(st.recent))}catch(e){}}
+function save(){try{localStorage.setItem('key',JSON.stringify(st.key));localStorage.setItem('proxy',JSON.stringify(st.proxy));localStorage.setItem('jam',JSON.stringify(st.jam));localStorage.setItem('pl',JSON.stringify(st.pl));localStorage.setItem('recent',JSON.stringify(st.recent))}catch(e){}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -166,9 +166,16 @@ $('#fclose').onclick=()=>$('#full').classList.remove('open');
 const RB=['de1','nl1','at1'].map(s=>`https://${s}.api.radio-browser.info/json/`);
 async function rb(p){for(const b of RB){try{const r=await fetch(b+p);if(r.ok)return await r.json()}catch(e){}}throw new Error('Radyo servisine ulaşılamadı')}
 const toSt=s=>({id:'rb:'+s.stationuuid,t:(s.name||'').trim()||'Radyo',a:[s.country,s.tags&&s.tags.split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),img:(s.favicon||'').startsWith('https')?s.favicon:'',url:s.url_resolved,live:1});
-async function sRB(q,extra){const j=await rb(`stations/search?${extra!=null?extra:'name='+encodeURIComponent(q)}&hidebroken=true&limit=80&order=clickcount&reverse=true`);return j.filter(s=>(s.url_resolved||'').startsWith('https')).map(toSt)}
+async function sRB(q,extra){const lim=extra==null?40:/countrycode=TR/.test(extra)?100:30;
+const j=await rb(`stations/search?${extra!=null?extra:'name='+encodeURIComponent(q)}&hidebroken=true&limit=${lim*3}&order=clickcount&reverse=true`);
+return j.filter(s=>(s.url_resolved||'').startsWith('https')).slice(0,lim).map(toSt)}
 // Audius
 async function sAu(q){const r=await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=MuzikPWA&limit=20`);const j=await r.json();return(j.data||[]).map(x=>({id:'au:'+x.id,t:x.title,a:x.user&&x.user.name||'',img:x.artwork&&x.artwork['150x150']||'',au:x.id}))}
+// Jamendo
+async function sJM(q){if(!st.jam)throw new Error('Jamendo anahtarı yok (sağ üstte ⚙︎)');
+const r=await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(st.jam)}&format=json&limit=25&search=${encodeURIComponent(q)}&audioformat=mp32&imagesize=200`);
+const j=await r.json();if(j.headers&&j.headers.status==='failed')throw new Error(j.headers.error_message||'Jamendo hatası');
+return(j.results||[]).filter(x=>x.audio).map(x=>({id:'jm:'+x.id,t:x.name,a:x.artist_name,img:x.image||'',url:x.audio}))}
 // Internet Archive
 async function sIA(q){const r=await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent('('+q+') AND mediatype:audio')}&fl[]=identifier&fl[]=title&fl[]=creator&rows=20&output=json`);const j=await r.json();
 return(j.response.docs||[]).map(d=>({album:1,t:d.title||d.identifier,a:[].concat(d.creator||'Internet Archive').join(', '),img:'https://archive.org/services/img/'+d.identifier,open:()=>iaOpen(d.identifier,d.title||d.identifier)}))}
@@ -213,14 +220,14 @@ if(!st.recent.length)m.append(el('<p class="sub">Henüz bir şey çalmadın. “
 st.recent.forEach((t,i)=>m.append(row(t,st.recent,i)))}
 
 let sres={q:'',f:'all',secs:[]};
-const SRC={au:['Audius',sAu],ia:['Internet Archive',sIA],rb:['Radyo',q=>sRB(q)],tb:['TorBox kütüphanem',sTB],tor:['TorBox torrent arama',sTor]};
+const SRC={au:['Audius',sAu],jm:['Jamendo',sJM],ia:['Internet Archive',sIA],rb:['Radyo',q=>sRB(q)],tb:['TorBox kütüphanem',sTB],tor:['TorBox torrent arama',sTor]};
 function searchView(){const m=page('Ara');
 const inp=el(`<input type="search" placeholder="Şarkı, sanatçı, albüm, radyo…" value="${esc(sres.q)}">`);m.append(inp);
-const ch=el('<div class="chips"></div>');[['all','Hepsi'],['au','Audius'],['ia','Archive'],['rb','Radyo'],['tb','TorBox'],['tor','Torrent']].forEach(([k,n])=>{const b=el(`<button class="${sres.f===k?'on':''}">${n}</button>`);b.onclick=()=>{sres.f=k;searchView();if(sres.q)doSearch()};ch.append(b)});m.append(ch);
+const ch=el('<div class="chips"></div>');[['all','Hepsi'],['au','Audius'],['jm','Jamendo'],['ia','Archive'],['rb','Radyo'],['tb','TorBox'],['tor','Torrent']].forEach(([k,n])=>{const b=el(`<button class="${sres.f===k?'on':''}">${n}</button>`);b.onclick=()=>{sres.f=k;searchView();if(sres.q)doSearch()};ch.append(b)});m.append(ch);
 const out=el('<div id="res"></div>');m.append(out);
 inp.onkeydown=e=>{if(e.key==='Enter'){sres.q=inp.value;inp.blur();doSearch()}};renderRes()}
 async function doSearch(){const q=sres.q.trim();if(!q)return;const out=$('#res');out.innerHTML='<p class="sub">Aranıyor…</p>';
-const keys=sres.f==='all'?['au','ia','rb','tb']:[sres.f];
+const keys=sres.f==='all'?['au','jm','ia','rb','tb'].filter(k=>k!=='jm'||st.jam):[sres.f];
 sres.secs=await Promise.all(keys.map(async k=>{let items=[],err='';try{items=await SRC[k][1](q)}catch(e){err=e.message||String(e)}return{n:SRC[k][0],items,err}}));renderRes()}
 function renderRes(){const out=$('#res');if(!out)return;out.innerHTML='';
 sres.secs.forEach(s=>{out.append(el(`<h3>${esc(s.n)}</h3>`));
@@ -238,13 +245,14 @@ tbLib(true).then(l=>{box.innerHTML='';if(tbPend.length){box.append(el('<h3 style
 if(!l.length&&!tbPend.length)box.innerHTML='<p class="sub">Hesabında henüz ses dosyası yok. Ara → Torrent ile veya 🧲 Magnet ekle ile müzik ekleyebilirsin.</p>';l.forEach(t=>box.append(albumRow(tbAlbum(t))))}).catch(e=>box.innerHTML=`<p class="sub">${esc(e.message||e)}</p>`)}
 
 let rad={f:'countrycode=TR',q:'',list:null};
-const RCH=[['Türkiye','countrycode=TR'],['Pop','tag=pop'],['Rock','tag=rock'],['Arabesk','tag=arabesk'],['Haber','tag=news'],['Jazz','tag=jazz'],['Klasik','tag=classical'],['Dünya','']];
+const RCH=[['♥ Favoriler','fav'],['Türkiye','countrycode=TR'],['Türkçe Pop','countrycode=TR&tag=pop'],['Arabesk','countrycode=TR&tag=arabesk'],['Rock','countrycode=TR&tag=rock'],['Haber','countrycode=TR&tag=news'],['Dünya Pop','tag=pop'],['Jazz','tag=jazz'],['Klasik','tag=classical'],['Dünya','']];
 function radioView(){const m=page('Radyo');
 const inp=el(`<input type="search" placeholder="Radyo ara…" value="${esc(rad.q)}">`);m.append(inp);
 const ch=el('<div class="chips"></div>');RCH.forEach(([n,f])=>{const b=el(`<button class="${!rad.q&&rad.f===f?'on':''}">${n}</button>`);b.onclick=()=>{rad.f=f;rad.q='';rad.list=null;radioView()};ch.append(b)});m.append(ch);
 inp.onkeydown=e=>{if(e.key==='Enter'){rad.q=inp.value.trim();rad.list=null;inp.blur();radioView()}};
 const out=el('<div><p class="sub">Yükleniyor…</p></div>');m.append(out);
 const draw=l=>{out.innerHTML='';if(!l.length)out.innerHTML='<p class="sub">Sonuç yok</p>';l.forEach((t,i)=>out.append(row(t,l,i)))};
+if(!rad.q&&rad.f==='fav'){const fl=st.pl[FAV].filter(x=>x.live);if(!fl.length){out.innerHTML='<p class="sub">Favori radyon yok. Bir radyonun yanındaki ⋯ → Beğen ile ekleyebilirsin.</p>';return}return draw(fl)}
 if(rad.list)return draw(rad.list);
 sRB(rad.q,rad.q?undefined:rad.f).then(l=>{rad.list=l;draw(l)}).catch(e=>out.innerHTML=`<p class="sub">${esc(e.message)}</p>`)}
 
@@ -260,7 +268,10 @@ w.append(el('<p class="sub">Anahtar sadece bu telefonda saklanır. TorBox → Se
 w.append(el('<h3>Aracı sunucu adresi (isteğe bağlı)</h3>'));
 const px=el(`<input type="text" placeholder="https://xxxx.workers.dev" value="${esc(st.proxy)}" autocapitalize="off" autocorrect="off">`);w.append(px);
 w.append(el('<p class="sub">Arama ve ekleme “Load failed” hatası verirse buraya Cloudflare Worker adresini yaz.</p>'));
-const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();st.proxy=px.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
+w.append(el('<h3>Jamendo anahtarı (client_id, isteğe bağlı)</h3>'));
+const jm=el(`<input type="text" placeholder="Jamendo client_id" value="${esc(st.jam)}" autocapitalize="off" autocorrect="off">`);w.append(jm);
+w.append(el('<p class="sub">Ücretsiz bağımsız müzik araması için. devportal.jamendo.com adresinden alınır.</p>'));
+const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();st.proxy=px.value.trim();st.jam=jm.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTab('home');
