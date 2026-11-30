@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Müzik</title>
 <style>
-:root{--bg:#0b0c12;--s1:#12131b;--s2:#181a24;--s3:#232634;--t:#f3f4f8;--t2:#9496ad;--t3:#666982;--g:#4f8bff;--tabbg:#14151f;--line:rgba(255,255,255,.07);--tabh:60px}
+:root{--bg:#000000;--s1:#0d0d0f;--s2:#161618;--s3:#222226;--t:#ffffff;--t2:#9898a0;--t3:#5e5e66;--g:#1ed760;--tabbg:#070708;--line:rgba(255,255,255,.07);--tabh:60px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 html{background:var(--bg)}
@@ -21,136 +21,152 @@ body{margin:0;background:transparent;color:var(--t);font:400 15px/1.35 Inter,-ap
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--t);outline:0}
 svg{display:block;flex:none}
-.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ic.fl{fill:currentColor;stroke:none}
-#tint{position:fixed;top:0;left:0;right:0;height:440px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s}
+#tint{position:fixed;top:0;left:0;right:0;height:420px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
-.fx{animation:in .22s ease}
+#main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px}
+.fx{animation:in .2s ease}
 @keyframes in{from{opacity:0}}
-/* üst çubuk, başlıklar */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:56px}
-.ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);color:var(--t);flex:none}
-.ib svg{width:22px;height:22px}
-.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px}
+
+/* üst çubuk ve başlıklar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:54px}
+.ib{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid rgba(255,255,255,.05);color:var(--t);flex:none}
+.ib svg{width:20px;height:20px}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
 .ph h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.035em}
-.sec{display:flex;align-items:baseline;justify-content:space-between;padding:24px 16px 10px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:22px 16px 10px}
 .lk{font-size:13px;color:var(--t2);font-weight:500;padding:4px 0}
-.sec h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.03em}
+.sec h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.03em}
 .note{margin:0;padding:10px 16px;color:var(--t2);font-size:14px}
 .empty{padding:48px 28px;text-align:center;color:var(--t2);font-size:14.5px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none;flex:1;min-width:0}
 .chips::-webkit-scrollbar,.shelf::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 14px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:500}
-.chip.on{background:var(--g);color:#fff}
+.chip{flex:none;padding:7px 15px;border-radius:999px;background:var(--s2);border:1px solid rgba(255,255,255,.04);font-size:13px;font-weight:500;color:var(--t);transition:background .18s,color .18s}
+.chip.on{background:var(--g);border-color:var(--g);color:#000;font-weight:600}
+
 /* kapaklar */
-.cv{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none;color:rgba(255,255,255,.9);font-weight:700;font-size:calc(var(--sz,48px)*.42);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1c1c1f}
-.cv .ic{width:44%;height:44%;stroke-width:1.5}
+.cv{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none;color:rgba(255,255,255,.92);font-weight:700;font-size:calc(var(--sz,48px)*.42);border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#161618}
+.cv .ic{width:44%;height:44%;stroke-width:1.6}
 .cv.logo{background:#ececef!important}
 .cv.logo span{display:none}
 .cv.logo img{object-fit:contain;padding:11%;background:#ececef}
-/* hızlı erişim */
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 16px 0}
-.qt{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:6px;overflow:hidden;height:56px;font-weight:600;font-size:13.5px;line-height:1.2}
-.qt .cv{border-radius:0}
-.qt span{padding-right:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* raflar */
+
+/* hızlı erişim (mat koyu gri 2x2 kutular) */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.qt{display:flex;align-items:center;gap:11px;background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:10px;overflow:hidden;height:58px;font-weight:600;font-size:13.5px;line-height:1.22;transition:transform .12s ease,background .15s ease}
+.qt:active{transform:scale(.98);background:var(--s3)}
+.qt .cv{border-radius:0;box-shadow:none}
+.qt span{padding-right:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* yatay kapak rafları */
 .shelf{display:flex;gap:14px;overflow-x:auto;padding:0 16px 4px;scroll-padding:0 16px;scroll-snap-type:x proximity;scrollbar-width:none}
-.card{flex:none;width:144px;scroll-snap-align:start}
-.card .cv{border-radius:8px}
-.card b{display:block;margin-top:9px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card small{display:block;color:var(--t2);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{flex:none;width:142px;scroll-snap-align:start}
+.card .cv{border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.card b{display:block;margin-top:9px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{display:block;color:var(--t2);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* satırlar */
-.row{display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:8px}
 .row:active{background:rgba(255,255,255,.05)}
 .meta{flex:1;min-width:0}
-.meta b{display:block;font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta small{display:block;color:var(--t2);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta b{display:block;font-weight:500;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{display:block;color:var(--t2);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row.on .meta b{color:var(--g)}
 .num{width:30px;text-align:center;color:var(--t2);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
 .row.on .num{color:var(--g)}
 .more{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--t2);flex:none}
 .more svg{width:20px;height:20px}
-.pill{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:600;margin-right:8px;flex:none}
-/* arama kutusu, karolar */
+.pill{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:600;margin-right:8px;flex:none}
+
+/* arama kutusu ve kategori karoları */
 .sb{position:relative;margin:6px 16px 0}
-.sb input{width:100%;height:46px;border-radius:12px;border:0;background:var(--s2);padding:0 16px 0 46px;font-size:16px}
+.sb input{width:100%;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.05);background:var(--s2);padding:0 16px 0 46px;font-size:15.5px}
 .sb input::placeholder{color:var(--t3)}
 .sb svg{position:absolute;left:14px;top:11px;color:var(--t2)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-.tile{display:flex;align-items:center;gap:10px;height:56px;border-radius:10px;padding:0 14px;font-weight:600;font-size:15px;letter-spacing:-.02em;color:#fff}
-.tile svg{width:22px;height:22px;opacity:.92}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.tile{display:flex;align-items:center;gap:10px;height:56px;border-radius:10px;padding:0 14px;font-weight:600;font-size:14.5px;letter-spacing:-.02em;color:#fff;border:1px solid rgba(255,255,255,.06)}
+.tile svg{width:20px;height:20px;opacity:.9}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:0 16px 2px;scrollbar-width:none;scroll-padding:0 16px}
 .pills::-webkit-scrollbar{display:none}
-.pl{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;font-weight:600;font-size:14px;color:#fff}
-.pl svg{width:18px;height:18px}
+.pl{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 15px 0 12px;border-radius:999px;font-weight:600;font-size:13.5px;color:#fff;border:1px solid rgba(255,255,255,.08)}
+.pl svg{width:17px;height:17px}
+
 /* detay sayfası */
 .dh{display:flex;justify-content:center;padding:4px 24px 0}
-.dh .cv{width:min(60vw,236px);height:min(60vw,236px);border-radius:10px;box-shadow:0 18px 44px rgba(0,0,0,.5);font-size:84px}
+.dh .cv{width:min(60vw,236px);height:min(60vw,236px);border-radius:12px;box-shadow:0 20px 48px rgba(0,0,0,.65);font-size:84px}
 .dt{padding:18px 16px 0}
 .dt h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.15}
 .dt p{margin:6px 0 0;color:var(--t2);font-size:13.5px}
 .act{display:flex;align-items:center;gap:6px;padding:12px 10px 8px 12px}
 .act .sp{flex:1}
 .gh{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
-.pbig{width:58px;height:58px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;margin-right:4px}
-.pbig svg{width:28px;height:28px}
-/* mini oynatıcı */
-#mini{flex:none;display:none;flex-direction:column;padding:8px 16px 7px;background:#1a1b27;border-top:1px solid rgba(255,255,255,.06)}
+.pbig{width:56px;height:56px;border-radius:50%;background:var(--g);color:#000;display:flex;align-items:center;justify-content:center;margin-right:4px;box-shadow:0 6px 20px rgba(30,215,96,.28)}
+.pbig svg{width:26px;height:26px;margin-left:2px}
+
+/* yüzen mini oynatıcı */
+#mini{flex:none;display:none;flex-direction:column;margin:0 8px 6px;padding:8px 10px 7px;background:#141416;border:1px solid rgba(255,255,255,.07);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #mini.has{display:flex}
-.mrow{display:flex;align-items:center;gap:4px}
-.mtx{flex:1;min-width:0;font-size:13.5px;font-weight:500;color:#b9bcd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--g)}
-#mprev,#mnext{opacity:.72}
-#mprev svg,#mnext svg{width:22px;height:22px}
-#mpp{width:50px!important}
-#mpp svg{width:36px;height:36px}
-#mseek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:20px;margin:0;background:transparent}
-#mseek::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--g) var(--p,0%),rgba(255,255,255,.3) var(--p,0%))}
-#mseek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5.5px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px rgba(79,139,255,.22)}
-.mrow3{display:flex;justify-content:space-between;margin-top:-3px;font-size:10.5px;color:#8c8fa8;font-variant-numeric:tabular-nums}
+.mrow{display:flex;align-items:center;gap:10px}
+#mcv{flex:none}
+#mcv .cv{border-radius:7px}
+.mmeta{flex:1;min-width:0}
+.mtx{font-size:13.5px;font-weight:600;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msub{font-size:11.5px;color:var(--t2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow button{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--t);flex:none}
+#mprev,#mnext{color:var(--t2)}
+#mprev svg,#mnext svg{width:19px;height:19px}
+#mpp{width:38px!important;height:38px!important;border-radius:50%;background:var(--g);color:#000}
+#mpp svg{width:19px;height:19px}
+#mseek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;margin:4px 0 0;background:transparent}
+#mseek::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--g) var(--p,0%),rgba(255,255,255,.18) var(--p,0%))}
+#mseek::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:var(--g)}
+.mrow3{display:flex;justify-content:space-between;margin-top:-2px;font-size:10px;color:var(--t2);font-variant-numeric:tabular-nums}
 #mini.live .mrow2,#mini.live .mrow3{display:none}
-/* alt sekmeler */
-#tabs{flex:none;position:relative;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--tabbg);border-top:1px solid rgba(255,255,255,.05)}
-#tabs button{flex:1;position:relative;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:#8d90a8;transition:color .2s}
-#tabs button.on{color:var(--g)}
-#tabs button.on::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 0%,rgba(79,139,255,.2),transparent 75%);pointer-events:none}
-#tabs .ic{width:25px;height:25px;position:relative;z-index:1}
+
+/* sabit alt sekmeler */
+#tabs{flex:none;position:relative;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--tabbg);border-top:1px solid rgba(255,255,255,.06)}
+#tabs button{flex:1;position:relative;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:#7c7c85;transition:color .2s}
+#tabs button.on{color:var(--g);font-weight:600}
+#tabs button.on::after{content:'';position:absolute;inset:0;background:radial-gradient(65% 85% at 50% 0%,rgba(30,215,96,.16),transparent 75%);pointer-events:none}
+#tabs .ic{width:23px;height:23px;position:relative;z-index:1}
 #tabs .on .ic{stroke-width:2.1}
 #tabs .on .fa{fill:currentColor}
-#tabs .on .fs{fill:currentColor;fill-opacity:.3}
+#tabs .on .fs{fill:currentColor;fill-opacity:.28}
 #tabs .on .dc{stroke:var(--tabbg)}
-#ind{position:absolute;top:-1px;left:calc(25% * var(--i,0) + 14px);width:calc(25% - 28px);height:3px;background:var(--g);border-radius:0 0 3px 3px;box-shadow:0 2px 14px rgba(79,139,255,.75);transition:left .3s cubic-bezier(.3,.8,.3,1);z-index:2}
-/* tam ekran çalar */
-#full{position:fixed;inset:0;z-index:10;transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 24px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--fh,#2a2a2e) 0%,#0a0a0b 80%)}
+#ind{position:absolute;top:-1px;left:calc(25% * var(--i,0) + 18px);width:calc(25% - 36px);height:2.5px;background:var(--g);border-radius:0 0 3px 3px;transition:left .28s cubic-bezier(.3,.8,.3,1);z-index:2}
+
+/* tam ekran oynatıcı */
+#full{position:fixed;inset:0;z-index:10;transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--fh,#18181b) 0%,#000000 72%)}
 #full.open{transform:none}
 .fhd{display:flex;align-items:center;justify-content:space-between;height:46px}
 .fhd small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--t2);font-weight:600}
-.ib2{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--t);flex:none}
+.ib2{width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--t);flex:none}
 .ib2 svg{width:24px;height:24px}
-#fart{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 0 16px}
-#fart .cv{width:min(100%,46vh);height:auto;aspect-ratio:1;border-radius:10px;box-shadow:0 26px 60px rgba(0,0,0,.55);font-size:96px}
-.ft{display:flex;align-items:center;gap:8px}
+#fart{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 0 18px}
+#fart .cv{width:min(100%,45vh);height:auto;aspect-ratio:1;border-radius:12px;box-shadow:0 26px 64px rgba(0,0,0,.75);font-size:96px}
+.ft{display:flex;align-items:center;gap:10px}
 .ft .meta b{font-size:22px;font-weight:700;letter-spacing:-.03em}
-.ft .meta small{font-size:15px;margin-top:3px}
+.ft .meta small{font-size:14.5px;margin-top:3px}
 #flike{margin-right:-10px}
-#seek{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--g) var(--p,0%),rgba(255,255,255,.28) var(--p,0%));margin:20px 0 8px}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px rgba(79,139,255,.22)}
+#seek{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--g) var(--p,0%),rgba(255,255,255,.2) var(--p,0%));margin:20px 0 8px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px rgba(30,215,96,.22)}
 .tm{display:flex;justify-content:space-between;color:var(--t2);font-size:12px;font-variant-numeric:tabular-nums}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .ctl .ib2.sm{color:var(--t2)}
-#fpp{width:76px;height:76px;display:flex;align-items:center;justify-content:center;color:var(--g)}
-#fpp svg{width:62px;height:62px}
-#fprev,#fnext{color:var(--g);opacity:.8}
-#fprev svg,#fnext svg{width:32px;height:32px}
-/* alt panel */
-#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+#fpp{width:68px;height:68px;border-radius:50%;background:var(--g);color:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(30,215,96,.3)}
+#fpp svg{width:30px;height:30px}
+#fprev,#fnext{color:var(--t)}
+#fprev svg,#fnext svg{width:30px;height:30px}
+
+/* alt panel (sheet) */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.68);display:none;align-items:flex-end}
 #sheet.open{display:flex}
-#sheet>div{width:100%;max-height:80vh;overflow:auto;background:#161618;border-radius:20px 20px 0 0;padding:8px 8px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#sheet>div{width:100%;max-height:80vh;overflow:auto;background:#121214;border-radius:20px 20px 0 0;padding:8px 8px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:6px auto 12px}
 .sh{display:flex;align-items:center;gap:12px;padding:4px 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-.it{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px;border-radius:12px;font-size:16px;font-weight:450;color:#e6e6e8}
+.it{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px;border-radius:12px;font-size:15.5px;font-weight:450;color:#ececef}
 .it svg{width:22px;height:22px;color:var(--t2)}
 .it:active{background:var(--s2)}
 .it.sep{margin-top:7px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:18px}
@@ -160,14 +176,14 @@ svg{display:block;flex:none}
 .fld input,.inp{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s2);padding:0 14px;font-size:15px}
 .fld p{margin:6px 2px 0;color:var(--t3);font-size:12px}
 textarea.inp{height:auto;padding:10px 14px;font-size:12.5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:15px;margin:10px 14px 2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:999px;background:var(--g);color:#000;font-weight:600;font-size:15px;margin:10px 14px 2px}
 .btn.ghost{background:var(--s2);color:var(--t)}
-#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #toast.on{opacity:1}
 </style></head><body>
 <div id="tint"></div>
 <div id="app"><div id="main"></div>
-<div id="mini"><div class="mrow"><div class="mtx" id="mtx"></div><button id="mprev"></button><button id="mpp"></button><button id="mnext"></button></div><div class="mrow2"><input type="range" id="mseek" min="0" max="1000" value="0"></div><div class="mrow3"><span id="mtc">0:00</span><span id="mtd">0:00</span></div></div>
+<div id="mini"><div class="mrow"><div id="mcv"></div><div class="mmeta"><div class="mtx" id="mtx"></div><div class="msub" id="msub"></div></div><button id="mprev"></button><button id="mpp"></button><button id="mnext"></button></div><div class="mrow2"><input type="range" id="mseek" min="0" max="1000" value="0"></div><div class="mrow3"><span id="mtc">0:00</span><span id="mtd">0:00</span></div></div>
 <nav id="tabs"></nav></div>
 <div id="full">
 <div class="fhd"><button class="ib2" id="fclose"></button><small>Çalıyor</small><span class="ib2"></span></div>
@@ -222,9 +238,9 @@ const ico=(n,c)=>`<svg class="ic ${c||''}" viewBox="0 0 24 24" aria-hidden="true
 
 /* ---------- kapaklar ---------- */
 const hue=s=>{let h=7;for(const c of String(s||''))h=(h*33+c.charCodeAt(0))%360;return h};
-const FAVG='linear-gradient(145deg,#5b3df5,#9bb8ff)';
+const FAVG='linear-gradient(145deg,#1db954,#0c4a22)';
 function cov(o,sz){const h=hue((o.t||'')+(o.a||''));const px=typeof sz==='number';
-const bg=o.grad||`linear-gradient(145deg,hsl(${h},46%,40%),hsl(${(h+48)%360},54%,19%))`;
+const bg=o.grad||`linear-gradient(145deg,hsl(${h},42%,32%),hsl(${(h+48)%360},48%,15%))`;
 const m=(o.t||'').match(/[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/);
 const inner=o.icon?ico(o.icon):`<span>${esc(m?m[0].toUpperCase():'♪')}</span>`;
 const img=o.img?`<img src="${esc(o.img)}" loading="lazy" decoding="async" alt="" onerror="this.parentNode.classList.remove('logo');this.remove()">`:'';
@@ -245,7 +261,7 @@ function lazy(o,node){if(o.img||!o.lc)return;cover(o.t).then(u=>{if(u){o.img=u;a
 let cur=null,hist=[];
 function show(fn,reset){if(reset)hist=[];else if(cur)hist.push(cur);cur=fn;$('#main').scrollTop=0;fn()}
 function back(){if(hist.length){cur=hist.pop();cur()}}
-function setTint(h){const t=$('#tint');if(h==null){t.style.opacity=0;return}t.style.background=`linear-gradient(180deg,hsl(${h},44%,27%) 0%,rgba(10,10,11,0) 100%)`;t.style.opacity=1}
+function setTint(h){const t=$('#tint');if(h==null){t.style.opacity=0;return}t.style.background=`linear-gradient(180deg,hsl(${h},40%,22%) 0%,rgba(0,0,0,0) 100%)`;t.style.opacity=1}
 function page(h){const m=$('#main');m.innerHTML='';m.classList.remove('fx');void m.offsetWidth;m.classList.add('fx');setTint(h);return m}
 const backBar=()=>{const b=el(`<div class="bar"><button class="ib">${ico('back')}</button></div>`);b.firstChild.onclick=back;return b};
 function sheet(node){const s=$('#sheet');s.innerHTML='';const d=document.createElement('div');d.append(el('<div class="grab"></div>'));d.append(node);s.append(d);s.classList.add('open');s.onclick=e=>{if(e.target===s)closeSheet()}}
@@ -276,7 +292,7 @@ function albumRow(a){const r=el(`<div class="row">${cov(a,52)}<div class="meta">
 function listRow(o,sub,fn){const r=el(`<div class="row">${cov(o,52)}<div class="meta"><b>${esc(o.t)}</b><small>${esc(sub)}</small></div></div>`);r.onclick=fn;return r}
 function torRow(x){const r=el(`<div class="row">${cov(x,52)}<div class="meta"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></div><button class="pill">Ekle</button></div>`);
 r.querySelector('button').onclick=async e=>{e.stopPropagation();toast('Ekleniyor…');try{await tbAdd(x.magnet);toast('TorBox’a eklendi. Kütüphane’den takip et')}catch(err){toast(err.message||'Eklenemedi')}};return r}
-const card=(o,fn,sub)=>{const d=el(`<div class="card">${cov(o,144)}<b>${esc(o.t)}</b><small>${esc(sub==null?(o.a||''):sub)}</small></div>`);d.onclick=fn;lazy(o,d);return d};
+const card=(o,fn,sub)=>{const d=el(`<div class="card">${cov(o,142)}<b>${esc(o.t)}</b><small>${esc(sub==null?(o.a||''):sub)}</small></div>`);d.onclick=fn;lazy(o,d);return d};
 function detail(o){const tr=o.tracks;const m=page(o.hue!=null?o.hue:hue(o.name));m.append(backBar());
 const c=o.cv||{t:o.name,img:(tr.find(x=>x.img)||{}).img};
 const dh=el(`<div class="dh">${cov(c,null)}</div>`);m.append(dh);
@@ -310,9 +326,11 @@ function prev(){const t=queue[qi];if(t&&t.live){if(qi>0){qi--;load()}return}if(a
 function likeUI(){const t=queue[qi],lk=t&&isLiked(t);const b=$('#flike');b.innerHTML=ico('heart',lk?'fl':'');b.style.color=lk?'var(--g)':''}
 function ui(t){const h=hue((t.t||'')+(t.a||''));
 $('#mini').classList.add('has');$('#mini').classList.toggle('live',!!t.live);
-$('#mtx').textContent=(t.a?t.a+' - ':'')+t.t;
+$('#mcv').innerHTML=cov(t,42);
+$('#mtx').textContent=t.t||'';
+$('#msub').textContent=t.a||(t.live?'Canlı Radyo':'');
 $('#fart').innerHTML=cov(t,null);$('#ft').textContent=t.t;$('#fa').textContent=t.a||'';
-$('#full').style.setProperty('--fh',`hsl(${h},36%,24%)`);
+$('#full').style.setProperty('--fh',`hsl(${h},34%,20%)`);
 $('#mseek').value=0;$('#mseek').style.setProperty('--p','0%');$('#mtc').textContent='0:00';$('#mtd').textContent='0:00';$('#seek').style.setProperty('--p','0%');$('#seek').value=0;
 $('#seek').style.visibility=t.live?'hidden':'visible';$('#tc').textContent=t.live?'':'0:00';$('#td').textContent=t.live?'CANLI':'0:00';
 document.querySelectorAll('.row[data-id]').forEach(r=>r.classList.toggle('on',r.dataset.id===t.id));likeUI()}
@@ -398,7 +416,6 @@ const j=await r.json();const a=(j.data&&j.data.torrents)||[];
 return a.slice(0,30).map(x=>({tor:1,t:x.title||x.raw_title||'Torrent',a:[x.cached?'⚡ hazır':'',sz(x.size),x.last_known_seeders!=null?x.last_known_seeders+' seed':''].filter(Boolean).join(' · '),magnet:x.magnet||('magnet:?xt=urn:btih:'+x.hash)}))}
 async function sTB(q){const l=await tbLib();const k=q.toLowerCase();return l.filter(t=>t.name.toLowerCase().includes(k)||t.files.some(f=>f.name.toLowerCase().includes(k))).map(tbAlbum)}
 
-
 /* ---------- TorBox / Archive albümleri ---------- */
 const tbAlbum=t=>{const nm=cvKey(t.name)||t.name;return{album:1,lc:1,t:nm,a:t.files.length+' parça',
 open:()=>show(()=>detail({name:nm,sub:t.files.length+' parça · TorBox',tracks:t.files.map(f=>tbTrack(t,f)),num:1,cvq:t.name,cv:{t:nm}}))}};
@@ -423,7 +440,7 @@ const RCH=[['Türkiye','tr',[TR]],
 ['Rock','rock',[TR+'&tag=rock']],
 ['Klasik','klasik',['tag=classical']],
 ['Dünya','world',['']]];
-const CG={tr:'linear-gradient(145deg,#d1383d,#7d1a20)',turku:'linear-gradient(145deg,#2e9a62,#124a31)',arabesk:'linear-gradient(145deg,#8e4bc2,#3d1d63)','80s':'linear-gradient(145deg,#ff9a3d,#d6336c)',synthwave:'linear-gradient(145deg,#ff3cac,#784ba0 55%,#2b86c5)',darkwave:'linear-gradient(145deg,#3d4468,#0c0d16)','90s':'linear-gradient(145deg,#1fb5c4,#17507a)',hits:'linear-gradient(145deg,#f29a2e,#b0391c)',rock:'linear-gradient(145deg,#565b66,#17191d)',klasik:'linear-gradient(145deg,#c2a25f,#5a4524)',world:'linear-gradient(145deg,#3f7ae0,#17306b)'};
+const CG={tr:'linear-gradient(145deg,#b52b30,#5e1216)',turku:'linear-gradient(145deg,#1d8550,#0c3b24)',arabesk:'linear-gradient(145deg,#7339a3,#2f144d)','80s':'linear-gradient(145deg,#d67527,#8f1f46)',synthwave:'linear-gradient(145deg,#c92a85,#4d2f73 58%,#1a5987)',darkwave:'linear-gradient(145deg,#2b304a,#0c0d14)','90s':'linear-gradient(145deg,#18929e,#103b59)',hits:'linear-gradient(145deg,#c77920,#7a2611)',rock:'linear-gradient(145deg,#3e424a,#141518)',klasik:'linear-gradient(145deg,#9c8046,#423218)',world:'linear-gradient(145deg,#2e5eb3,#11234f)'};
 const catO=k=>{const c=RCH.find(x=>x[1]===k);return{t:c[0],grad:CG[k],icon:'radio'}};
 async function radLoad(){if(rad.q)return sRB(rad.q);
 const c=RCH.find(x=>x[1]===rad.f);const qs=(c&&c[2])||[TR];let fail=0;
@@ -440,12 +457,12 @@ if(rad.list)return draw(rad.list);
 radLoad().then(l=>{rad.list=l;draw(l)}).catch(e=>out.innerHTML=`<p class="empty">${esc(e.message)}</p>`)}
 
 /* ---------- ortak parçalar ---------- */
-function shelf(m,title,cards){m.append(el(`<div class="sec"><h2>${esc(title)}</h2></div>`));const s=el('<div class="shelf"></div>');cards.forEach(c=>s.append(c));m.append(s)}
+function shelf(m,title,cards,lk,fn){const d=el(`<div class="sec"><h2>${esc(title)}</h2>${lk?`<button class="lk">${esc(lk)}</button>`:''}</div>`);if(lk)d.querySelector('.lk').onclick=fn;m.append(d);const s=el('<div class="shelf"></div>');cards.forEach(c=>s.append(c));m.append(s)}
 function tiles(list){const g=el('<div class="tiles"></div>');list.forEach(k=>{const o=catO(k);const t=el(`<div class="tile" style="background:${o.grad}">${ico('radio')}<span>${esc(o.t)}</span></div>`);t.onclick=()=>openCat(k);g.append(t)});return g}
 function searchBox(ph,val){const sb=el(`<div class="sb">${ico('search')}<input type="search" placeholder="${ph}" value="${esc(val||'')}" enterkeyhint="search"></div>`);return sb}
 function chipRow(items,active,fn,pad){const ch=el(`<div class="chips"${pad?` style="${pad}"`:''}></div>`);items.forEach(([k,n])=>{const b=el(`<button class="chip${active===k?' on':''}">${esc(n)}</button>`);b.onclick=()=>fn(k);ch.append(b)});return ch}
 const plCover=n=>{const f=st.pl[n].find(x=>x.img);return{t:n,img:f&&f.img}};
-const plView=n=>detail({name:n,sub:st.pl[n].length+' parça',tracks:st.pl[n],ctx:{name:n},hue:n===FAV?255:undefined,
+const plView=n=>detail({name:n,sub:st.pl[n].length+' parça',tracks:st.pl[n],ctx:{name:n},hue:n===FAV?142:undefined,
 cv:n===FAV?{t:FAV,grad:FAVG,icon:'heart'}:plCover(n),
 more:n===FAV?null:()=>menuSheet(null,[{l:'Listeyi sil',ic:'trash',f:()=>{if(confirm('Liste silinsin mi?')){delete st.pl[n];save();back()}}}])});
 
@@ -456,16 +473,17 @@ function recentView(){const m=page();m.append(backBar());m.append(el('<div class
 if(!st.recent.length){m.append(el('<p class="empty">Henüz bir şey çalmadın.</p>'));return}
 const d=el('<div style="padding-top:8px"></div>');st.recent.forEach((t,i)=>d.append(row(t,st.recent,i)));m.append(d)}
 function homeView(){const m=page();
-const top=el(`<div class="bar" style="padding-right:12px"></div>`);
+const top=el(`<div class="bar" style="padding-right:16px"></div>`);
 top.append(chipRow([['all','Tümü'],['music','Müzik'],['radio','Radyo']],hf,k=>{hf=k;homeView()},'padding:0'));
-const g=el(`<button class="ib" style="background:var(--s2)">${ico('sliders')}</button>`);g.onclick=openSettings;top.append(g);m.append(top);
+const g=el(`<button class="ib" aria-label="Ayarlar">${ico('sliders')}</button>`);g.onclick=openSettings;top.append(g);m.append(top);
 const pls=Object.keys(st.pl).filter(n=>n!==FAV);const q=[];
-const QT=(o,fn)=>{const d=el(`<div class="qt">${cov(o,56)}<span>${esc(o.t)}</span></div>`);d.onclick=fn;return d};
+const QT=(o,fn)=>{const d=el(`<div class="qt">${cov(o,58)}<span>${esc(o.t)}</span></div>`);d.onclick=fn;return d};
 if(hf!=='radio'){q.push(QT({t:FAV,grad:FAVG,icon:'heart'},()=>show(()=>plView(FAV))));pls.slice(0,hf==='music'?5:2).forEach(n=>q.push(QT(plCover(n),()=>show(()=>plView(n)))))}
 if(hf!=='music')['tr','turku','arabesk','80s','synthwave','darkwave'].slice(0,6-q.length).forEach(k=>q.push(QT(catO(k),()=>openCat(k))));
 const qg=el('<div class="quick"></div>');q.slice(0,6).forEach(x=>qg.append(x));m.append(qg);
-if(hf!=='radio'&&st.recent.length){secH(m,'Son çalınanlar',st.recent.length>5?'Tümü':'',()=>show(recentView));
-const d=el('<div></div>');st.recent.slice(0,5).forEach((t,i)=>d.append(row(t,st.recent,i)));m.append(d)}
+if(hf!=='radio'&&st.recent.length){
+const recCards=st.recent.slice(0,10).map((t,i)=>card(t,()=>play(st.recent,i)));
+shelf(m,'Son çalınanlar',recCards,st.recent.length>5?'Tümü':'',()=>show(recentView))}
 if(hf!=='music'){secH(m,'Radyo');const p=el('<div class="pills"></div>');
 RCH.forEach(c=>{const b=el(`<button class="pl" style="background:${CG[c[1]]}">${ico('radio')}${esc(c[0])}</button>`);b.onclick=()=>openCat(c[1]);p.append(b)});m.append(p)}
 if(hf!=='radio'&&pls.length){secH(m,'Listelerin');const d=el('<div></div>');pls.slice(0,4).forEach(n=>d.append(listRow(plCover(n),st.pl[n].length+' parça',()=>show(()=>plView(n)))));m.append(d)}
@@ -494,7 +512,7 @@ const tr=s.items.filter(x=>!x.album&&!x.tor);s.items.forEach(x=>out.append(x.alb
 /* ---------- KÜTÜPHANE ---------- */
 let lf='all';
 function libView(){const m=page();
-const ph=el(`<div class="ph"><h1>Kütüphane</h1><button class="ib" style="background:var(--s2)">${ico('plus')}</button></div>`);
+const ph=el(`<div class="ph"><h1>Kütüphane</h1><button class="ib" aria-label="Ekle">${ico('plus')}</button></div>`);
 ph.querySelector('button').onclick=()=>menuSheet(null,[{l:'Yeni liste',ic:'listadd',f:()=>{if(newList())cur()}},{l:'Magnet ekle',ic:'link',f:addMagnet}]);m.append(ph);
 m.append(chipRow([['all','Tümü'],['lists','Listeler'],['albums','Albümler'],['radio','Radyolar']],lf,k=>{lf=k;libView()},'padding-top:8px'));
 const box=el('<div></div>');m.append(box);
