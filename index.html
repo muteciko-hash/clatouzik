@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Müzik">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Müzik</title>
+<style>
+:root{--g:#1db954;--b:#121212;--s:#a7a7a7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--b);color:#fff;font:15px -apple-system,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+button{font:inherit;color:inherit;background:none;border:0;padding:8px}
+#top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+#top h1{margin:0;font-size:26px}
+#gear{font-size:22px}
+#main{padding:8px 16px 180px}
+h2{margin:6px 0 2px;font-size:24px}
+h3{margin:22px 0 6px;font-size:17px}
+.sub{color:var(--s);margin:2px 0 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:7px 0}
+.art{width:48px;height:48px;border-radius:6px;background:linear-gradient(135deg,#2a5298,#6a3093);position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.meta{flex:1;min-width:0}
+.meta b,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--s);font-size:13px;margin-top:2px}
+.more{font-size:22px;color:var(--s)}
+input[type=search],input[type=password],input[type=text]{width:100%;padding:12px 14px;border-radius:8px;border:0;background:#2a2a2a;color:#fff;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.chips button{background:#2a2a2a;border-radius:20px;padding:7px 14px;white-space:nowrap;font-size:14px}
+.chips .on{background:var(--g);color:#000}
+.bar{display:flex;gap:10px;margin:8px 0 12px}
+.bar button{background:#2a2a2a;border-radius:22px;padding:10px 18px}
+.bar .pri{background:var(--g);color:#000;font-weight:600}
+.back{color:var(--s);padding-left:0}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));background:#2b2b3a;border-radius:10px;display:flex;align-items:center;gap:10px;padding:6px 8px}
+#mini .art{width:40px;height:40px}
+#mpp{font-size:24px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #222}
+#tabs button{flex:1;padding:8px 0 6px;font-size:11px;color:var(--s)}
+#tabs i{display:block;font-style:normal;font-size:20px}
+#tabs .on{color:#fff}
+#full{position:fixed;inset:0;background:linear-gradient(#3a3a5a,#121212 70%);transform:translateY(100%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;z-index:5}
+#full.open{transform:none}
+#fart{width:100%;max-width:340px;aspect-ratio:1;height:auto;margin:16px auto;border-radius:10px;font-size:90px}
+.ft{display:flex;align-items:center;gap:10px}
+.ft b{font-size:20px}
+#seek{width:100%;margin:14px 0 2px;accent-color:var(--g)}
+.tm{display:flex;justify-content:space-between;color:var(--s);font-size:12px}
+.ctl{display:flex;justify-content:space-around;align-items:center;margin-top:18px}
+.ctl button{font-size:30px}
+#fpp{font-size:56px}
+#sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:9}
+#sheet.open{display:flex}
+#sheet>div{background:#242424;width:100%;border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
+#sheet .it{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #333}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:#000;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90%}
+#toast.on{opacity:1}
+</style></head><body>
+<div id="top"><h1 id="ttl"></h1><button id="gear">⚙︎</button></div>
+<div id="main"></div>
+<div id="mini"><div class="art" id="mart"></div><div class="meta"><b id="mt">Parça seçilmedi</b><small id="ma"></small></div><button id="mpp">▶</button></div>
+<nav id="tabs">
+<button data-t="home"><i>🏠</i>Ana</button><button data-t="search"><i>🔍</i>Ara</button><button data-t="lib"><i>📚</i>Kütüphane</button><button data-t="radio"><i>📻</i>Radyo</button>
+</nav>
+<div id="full">
+<button id="fclose" style="align-self:flex-start;font-size:26px">⌄</button>
+<div class="art" id="fart"></div>
+<div class="ft"><div class="meta"><b id="ft"></b><small id="fa"></small></div><button id="flike" style="font-size:26px">♡</button></div>
+<div id="seekw"><input type="range" id="seek" min="0" max="1000" value="0"><div class="tm"><span id="tc">0:00</span><span id="td">0:00</span></div></div>
+<div class="ctl"><button id="fprev">⏮</button><button id="fpp">▶</button><button id="fnext">⏭</button></div>
+</div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const st={key:L('key',''),pl:L('pl',{}),recent:L('recent',[])};
+if(!st.pl['Beğendiklerim'])st.pl['Beğendiklerim']=[];
+const FAV='Beğendiklerim';
+function save(){try{localStorage.setItem('key',JSON.stringify(st.key));localStorage.setItem('pl',JSON.stringify(st.pl));localStorage.setItem('recent',JSON.stringify(st.recent))}catch(e){}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const artH=o=>`<span>${esc(((o.t||'?')[0]||'?').toUpperCase())}</span>${o.img?`<img src="${esc(o.img)}" loading="lazy" onerror="this.remove()">`:''}`;
+
+/* ---------- sayfa yönetimi ---------- */
+let cur=null,hist=[];
+function show(fn,reset){if(reset)hist=[];else if(cur)hist.push(cur);cur=fn;window.scrollTo(0,0);fn()}
+function back(){if(hist.length){cur=hist.pop();cur()}}
+function page(t,withBack){const m=$('#main');m.innerHTML='';$('#ttl').textContent=t||'';if(withBack){const b=el('<button class="back">‹ Geri</button>');b.onclick=back;m.append(b)}return m}
+function sheet(content){const s=$('#sheet');s.innerHTML='';const d=document.createElement('div');d.append(content);s.append(d);s.classList.add('open');s.onclick=e=>{if(e.target===s)closeSheet()}}
+function closeSheet(){$('#sheet').classList.remove('open')}
+function menuSheet(title,items){const w=document.createElement('div');w.append(el(`<p class="sub">${esc(title)}</p>`));items.forEach(i=>{const b=el(`<button class="it">${esc(i.l)}</button>`);b.onclick=()=>{closeSheet();i.f()};w.append(b)});sheet(w)}
+
+/* ---------- liste işlemleri ---------- */
+const isLiked=t=>st.pl[FAV].some(x=>x.id===t.id);
+function toggleLike(t){if(isLiked(t)){st.pl[FAV]=st.pl[FAV].filter(x=>x.id!==t.id);toast('Beğenilerden çıkarıldı')}else{st.pl[FAV].unshift(t);toast('Beğenildi ♥')}save();likeUI()}
+function newList(){const n=(prompt('Liste adı')||'').trim();if(n&&!st.pl[n]){st.pl[n]=[];save()}return n}
+function addTo(t,n){if(!st.pl[n].some(x=>x.id===t.id))st.pl[n].push(t);save();toast(n+' listesine eklendi')}
+function pickList(t){const it=Object.keys(st.pl).map(n=>({l:n,f:()=>addTo(t,n)}));it.push({l:'＋ Yeni liste',f:()=>{const n=newList();if(n)addTo(t,n)}});menuSheet('Listeye ekle',it)}
+function menu(t,ctx){
+const it=[{l:isLiked(t)?'Beğenilerden çıkar':'♥ Beğen',f:()=>toggleLike(t)},
+{l:'Sıradaki olarak ekle',f:()=>{queue.splice(qi+1,0,t);toast('Sıraya eklendi')}},
+{l:'Listeye ekle…',f:()=>pickList(t)}];
+if(ctx&&ctx.name)it.push({l:'Bu listeden çıkar',f:()=>{st.pl[ctx.name]=st.pl[ctx.name].filter(x=>x.id!==t.id);save();cur()}});
+menuSheet(t.t,it)}
+
+/* ---------- satırlar ---------- */
+function row(t,list,i,ctx){
+const r=el(`<div class="row"><div class="art">${artH(t)}</div><div class="meta"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></div><button class="more">⋯</button></div>`);
+r.onclick=e=>{if(e.target.closest('.more'))menu(t,ctx);else play(list,i)};return r}
+function albumRow(a){const r=el(`<div class="row"><div class="art">${artH(a)}</div><div class="meta"><b>${esc(a.t)}</b><small>${esc(a.a)}</small></div><span class="more">›</span></div>`);r.onclick=a.open;return r}
+function torRow(x){const r=el(`<div class="row"><div class="art">${artH(x)}</div><div class="meta"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></div><button class="more" style="color:var(--g)">＋ Ekle</button></div>`);
+r.querySelector('button').onclick=async()=>{toast('Ekleniyor…');try{await tbAdd(x.magnet);toast('TorBox’a eklendi. Kütüphane’den takip et')}catch(e){toast(e.message||'Eklenemedi')}};return r}
+function detail(name,sub,tracks,ctx){
+const m=page('',1);m.append(el(`<h2>${esc(name)}</h2>`),el(`<p class="sub">${esc(sub)}</p>`));
+const bar=el('<div class="bar"><button class="pri">▶ Çal</button><button>⤮ Karıştır</button></div>');
+bar.children[0].onclick=()=>play(tracks,0);bar.children[1].onclick=()=>play(shuffle(tracks.slice()),0);
+if(ctx&&ctx.name&&ctx.name!==FAV){const d=el('<button>Listeyi sil</button>');d.onclick=()=>{if(confirm('Liste silinsin mi?')){delete st.pl[ctx.name];save();back()}};bar.append(d)}
+m.append(bar);
+if(!tracks.length)m.append(el('<p class="sub">Burada henüz parça yok.</p>'));
+tracks.forEach((t,i)=>m.append(row(t,tracks,i,ctx)))}
+const plView=n=>detail(n,st.pl[n].length+' parça',st.pl[n],{name:n});
+
+/* ---------- oynatıcı ---------- */
+const audio=new Audio();audio.preload='none';
+let queue=[],qi=-1;
+function srcOf(t){
+if(t.url)return t.url;
+if(t.au)return `https://api.audius.co/v1/tracks/${t.au}/stream?app_name=MuzikPWA`;
+if(t.tb)return `https://api.torbox.app/v1/api/torrents/requestdl?token=${encodeURIComponent(st.key)}&torrent_id=${t.tb[0]}&file_id=${t.tb[1]}&redirect=true`}
+function play(list,i){if(!list||!list.length)return;queue=list.slice();qi=i;load()}
+function load(){const t=queue[qi];if(!t)return;
+if(t.tb&&!st.key){toast('Önce ⚙︎ ile TorBox anahtarını gir');return}
+audio.src=srcOf(t);audio.play().catch(()=>{});
+st.recent=[t,...st.recent.filter(x=>x.id!==t.id)].slice(0,30);save();ui(t);meta(t)}
+function next(){if(qi<queue.length-1){qi++;load()}}
+function prev(){if(audio.currentTime>3||qi<=0)audio.currentTime=0;else{qi--;load()}}
+function likeUI(){const t=queue[qi];$('#flike').textContent=t&&isLiked(t)?'♥':'♡';$('#flike').style.color=t&&isLiked(t)?'var(--g)':''}
+function ui(t){$('#mt').textContent=t.t;$('#ma').textContent=t.a;$('#mart').innerHTML=artH(t);$('#fart').innerHTML=artH(t);$('#ft').textContent=t.t;$('#fa').textContent=t.a;$('#seekw').style.visibility=t.live?'hidden':'visible';likeUI()}
+function meta(t){if(!('mediaSession'in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,artwork:t.img?[{src:t.img}]:[]})}
+if('mediaSession'in navigator){const M=navigator.mediaSession;
+M.setActionHandler('play',()=>audio.play());M.setActionHandler('pause',()=>audio.pause());
+M.setActionHandler('previoustrack',prev);M.setActionHandler('nexttrack',next);
+try{M.setActionHandler('seekto',e=>{audio.currentTime=e.seekTime})}catch(e){}}
+const pp=()=>{const p=audio.paused?'▶':'⏸';$('#mpp').textContent=p;$('#fpp').textContent=p};
+audio.onplay=pp;audio.onpause=pp;audio.onended=next;
+audio.onerror=()=>{if(queue[qi])toast('Çalınamadı'+(queue[qi].tb?' (anahtarı kontrol et)':''))};
+audio.ontimeupdate=()=>{const d=audio.duration;if(isFinite(d)&&d>0){if(document.activeElement!==$('#seek'))$('#seek').value=audio.currentTime/d*1000;$('#tc').textContent=fmt(audio.currentTime);$('#td').textContent=fmt(d)}};
+$('#seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=e.target.value/1000*audio.duration};
+const toggle=()=>{if(!audio.src)return;audio.paused?audio.play():audio.pause()};
+$('#mpp').onclick=e=>{e.stopPropagation();toggle()};$('#fpp').onclick=toggle;
+$('#fnext').onclick=next;$('#fprev').onclick=prev;
+$('#flike').onclick=()=>{if(queue[qi])toggleLike(queue[qi])};
+$('#mini').onclick=()=>$('#full').classList.add('open');
+$('#fclose').onclick=()=>$('#full').classList.remove('open');
+
+/* ---------- kaynaklar ---------- */
+// Radyo (Radio Browser)
+const RB=['de1','nl1','at1'].map(s=>`https://${s}.api.radio-browser.info/json/`);
+async function rb(p){for(const b of RB){try{const r=await fetch(b+p);if(r.ok)return await r.json()}catch(e){}}throw new Error('Radyo servisine ulaşılamadı')}
+const toSt=s=>({id:'rb:'+s.stationuuid,t:(s.name||'').trim()||'Radyo',a:[s.country,s.tags&&s.tags.split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),img:(s.favicon||'').startsWith('https')?s.favicon:'',url:s.url_resolved,live:1});
+async function sRB(q,extra){const j=await rb(`stations/search?${extra!=null?extra:'name='+encodeURIComponent(q)}&hidebroken=true&limit=80&order=clickcount&reverse=true`);return j.filter(s=>(s.url_resolved||'').startsWith('https')).map(toSt)}
+// Audius
+async function sAu(q){const r=await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=MuzikPWA&limit=20`);const j=await r.json();return(j.data||[]).map(x=>({id:'au:'+x.id,t:x.title,a:x.user&&x.user.name||'',img:x.artwork&&x.artwork['150x150']||'',au:x.id}))}
+// Internet Archive
+async function sIA(q){const r=await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent('('+q+') AND mediatype:audio')}&fl[]=identifier&fl[]=title&fl[]=creator&rows=20&output=json`);const j=await r.json();
+return(j.response.docs||[]).map(d=>({album:1,t:d.title||d.identifier,a:[].concat(d.creator||'Internet Archive').join(', '),img:'https://archive.org/services/img/'+d.identifier,open:()=>iaOpen(d.identifier,d.title||d.identifier)}))}
+async function iaOpen(id,t){hist.push(cur);const m=page(t,1);m.append(el('<p class="sub">Yükleniyor…</p>'));
+try{const j=await(await fetch('https://archive.org/metadata/'+id)).json();
+const tr=(j.files||[]).filter(f=>/\.(mp3|m4a)$/i.test(f.name)&&!/_64kb\.mp3$/i.test(f.name)).map(f=>({id:'ia:'+id+'/'+f.name,t:f.title||f.name,a:t,img:'https://archive.org/services/img/'+id,url:`https://archive.org/download/${id}/${encodeURIComponent(f.name)}`}));
+cur=()=>detail(t,tr.length+' parça',tr);cur()}catch(e){m.append(el('<p class="sub">Yüklenemedi</p>'))}}
+// TorBox
+let tbCache=null,tbPend=[];
+async function tbLib(force){if(!st.key)throw new Error('TorBox anahtarı girilmemiş (sağ üstte ⚙︎)');if(tbCache&&!force)return tbCache;
+const r=await fetch('https://api.torbox.app/v1/api/torrents/mylist?bypass_cache=true',{headers:{Authorization:'Bearer '+st.key}});
+if(!r.ok)throw new Error('TorBox yanıt vermedi ('+r.status+')');const j=await r.json();
+const all=j.data||[];tbPend=all.filter(t=>t.download_finished===false&&(t.progress||0)<1);
+tbCache=all.filter(t=>!tbPend.includes(t)).map(t=>({id:t.id,name:t.name,files:(t.files||[]).filter(f=>/\.(mp3|m4a|aac|flac|wav)$/i.test(f.name)).sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}))})).filter(t=>t.files.length);return tbCache}
+const tbTrack=(t,f)=>({id:`tb:${t.id}:${f.id}`,t:(f.short_name||f.name.split('/').pop()).replace(/\.[^.]+$/,''),a:t.name,tb:[t.id,f.id]});
+const tbAlbum=t=>({album:1,t:t.name,a:t.files.length+' parça',open:()=>show(()=>detail(t.name,t.files.length+' parça',t.files.map(f=>tbTrack(t,f))))});
+async function tbAdd(magnet){if(!st.key)throw new Error('Önce ⚙︎ ile TorBox anahtarını gir');
+const fd=new FormData();fd.append('magnet',magnet);fd.append('seed','1');fd.append('allow_zip','false');
+const r=await fetch('https://api.torbox.app/v1/api/torrents/createtorrent',{method:'POST',headers:{Authorization:'Bearer '+st.key},body:fd});
+const j=await r.json().catch(()=>({}));
+if(!r.ok||j.success===false)throw new Error(j.detail||j.error||'Eklenemedi ('+r.status+')');tbCache=null;return j}
+const sz=n=>!n?'':n>=1e9?(n/1e9).toFixed(1)+' GB':Math.round(n/1e6)+' MB';
+async function sTor(q){if(!st.key)throw new Error('Önce ⚙︎ ile TorBox anahtarını gir');
+const r=await fetch(`https://search-api.torbox.app/torrents/search/${encodeURIComponent(q)}?metadata=false&check_cache=true`,{headers:{Authorization:'Bearer '+st.key}});
+if(!r.ok)throw new Error('TorBox arama yanıt vermedi ('+r.status+'). Planın arama özelliğini desteklemiyor olabilir.');
+const j=await r.json();const a=(j.data&&j.data.torrents)||[];
+return a.slice(0,30).map(x=>({tor:1,t:x.title||x.raw_title||'Torrent',a:[x.cached?'⚡ hazır':'',sz(x.size),x.last_known_seeders!=null?x.last_known_seeders+' seed':''].filter(Boolean).join(' · '),magnet:x.magnet||('magnet:?xt=urn:btih:'+x.hash)}))}
+async function sTB(q){const l=await tbLib();const k=q.toLowerCase();return l.filter(t=>t.name.toLowerCase().includes(k)||t.files.some(f=>f.name.toLowerCase().includes(k))).map(tbAlbum)}
+
+/* ---------- görünümler ---------- */
+function homeView(){const m=page('Ana sayfa');
+const bar=el('<div class="bar"><button class="pri">♥ Beğendiklerim</button><button>📻 Türkiye radyoları</button></div>');
+bar.children[0].onclick=()=>setTab('lib',()=>show(()=>plView(FAV)));bar.children[1].onclick=()=>setTab('radio');m.append(bar);
+m.append(el('<h3>Son çalınanlar</h3>'));
+if(!st.recent.length)m.append(el('<p class="sub">Henüz bir şey çalmadın. “Ara” sekmesinden başla. TorBox kütüphanen için sağ üstteki ⚙︎ ile API anahtarını gir.</p>'));
+st.recent.forEach((t,i)=>m.append(row(t,st.recent,i)))}
+
+let sres={q:'',f:'all',secs:[]};
+const SRC={au:['Audius',sAu],ia:['Internet Archive',sIA],rb:['Radyo',q=>sRB(q)],tb:['TorBox kütüphanem',sTB],tor:['TorBox torrent arama',sTor]};
+function searchView(){const m=page('Ara');
+const inp=el(`<input type="search" placeholder="Şarkı, sanatçı, albüm, radyo…" value="${esc(sres.q)}">`);m.append(inp);
+const ch=el('<div class="chips"></div>');[['all','Hepsi'],['au','Audius'],['ia','Archive'],['rb','Radyo'],['tb','TorBox'],['tor','Torrent']].forEach(([k,n])=>{const b=el(`<button class="${sres.f===k?'on':''}">${n}</button>`);b.onclick=()=>{sres.f=k;searchView();if(sres.q)doSearch()};ch.append(b)});m.append(ch);
+const out=el('<div id="res"></div>');m.append(out);
+inp.onkeydown=e=>{if(e.key==='Enter'){sres.q=inp.value;inp.blur();doSearch()}};renderRes()}
+async function doSearch(){const q=sres.q.trim();if(!q)return;const out=$('#res');out.innerHTML='<p class="sub">Aranıyor…</p>';
+const keys=sres.f==='all'?['au','ia','rb','tb']:[sres.f];
+sres.secs=await Promise.all(keys.map(async k=>{let items=[],err='';try{items=await SRC[k][1](q)}catch(e){err=e.message||String(e)}return{n:SRC[k][0],items,err}}));renderRes()}
+function renderRes(){const out=$('#res');if(!out)return;out.innerHTML='';
+sres.secs.forEach(s=>{out.append(el(`<h3>${esc(s.n)}</h3>`));
+if(s.err&&!s.items.length){out.append(el(`<p class="sub">${esc(s.err)}</p>`));return}
+if(!s.items.length){out.append(el('<p class="sub">Sonuç yok</p>'));return}
+const tr=s.items.filter(x=>!x.album&&!x.tor);s.items.forEach(x=>out.append(x.album?albumRow(x):x.tor?torRow(x):row(x,tr,tr.indexOf(x))))})}
+
+function libView(){const m=page('Kütüphane');
+const nb=el('<div class="bar"><button class="pri">＋ Yeni liste</button><button>🧲 Magnet ekle</button></div>');nb.children[0].onclick=()=>{if(newList())cur()};
+nb.children[1].onclick=async()=>{const g=(prompt('Magnet linkini yapıştır')||'').trim();if(!g)return;if(!g.startsWith('magnet:')){toast('Geçerli bir magnet linki değil');return}
+try{await tbAdd(g);toast('TorBox’a eklendi');cur()}catch(e){toast(e.message||'Eklenemedi')}};m.append(nb);
+Object.keys(st.pl).forEach(n=>{const r=el(`<div class="row"><div class="art">${n===FAV?'♥':esc(n[0].toUpperCase())}</div><div class="meta"><b>${esc(n)}</b><small>${st.pl[n].length} parça</small></div><span class="more">›</span></div>`);r.onclick=()=>show(()=>plView(n));m.append(r)});
+m.append(el('<h3>TorBox</h3>'));const box=el('<div><p class="sub">Yükleniyor…</p></div>');m.append(box);
+tbLib(true).then(l=>{box.innerHTML='';if(tbPend.length){box.append(el('<h3 style="margin-top:6px">İndiriliyor</h3>'));tbPend.forEach(t=>box.append(el(`<div class="row"><div class="art">⏳</div><div class="meta"><b>${esc(t.name)}</b><small>%${Math.round((t.progress||0)*100)} · ${esc(t.download_state||'')}</small></div></div>`)));box.append(el('<p class="sub">Güncellemek için Kütüphane sekmesine tekrar dokun.</p>'))}
+if(!l.length&&!tbPend.length)box.innerHTML='<p class="sub">Hesabında henüz ses dosyası yok. Ara → Torrent ile veya 🧲 Magnet ekle ile müzik ekleyebilirsin.</p>';l.forEach(t=>box.append(albumRow(tbAlbum(t))))}).catch(e=>box.innerHTML=`<p class="sub">${esc(e.message||e)}</p>`)}
+
+let rad={f:'countrycode=TR',q:'',list:null};
+const RCH=[['Türkiye','countrycode=TR'],['Pop','tag=pop'],['Rock','tag=rock'],['Arabesk','tag=arabesk'],['Haber','tag=news'],['Jazz','tag=jazz'],['Klasik','tag=classical'],['Dünya','']];
+function radioView(){const m=page('Radyo');
+const inp=el(`<input type="search" placeholder="Radyo ara…" value="${esc(rad.q)}">`);m.append(inp);
+const ch=el('<div class="chips"></div>');RCH.forEach(([n,f])=>{const b=el(`<button class="${!rad.q&&rad.f===f?'on':''}">${n}</button>`);b.onclick=()=>{rad.f=f;rad.q='';rad.list=null;radioView()};ch.append(b)});m.append(ch);
+inp.onkeydown=e=>{if(e.key==='Enter'){rad.q=inp.value.trim();rad.list=null;inp.blur();radioView()}};
+const out=el('<div><p class="sub">Yükleniyor…</p></div>');m.append(out);
+const draw=l=>{out.innerHTML='';if(!l.length)out.innerHTML='<p class="sub">Sonuç yok</p>';l.forEach((t,i)=>out.append(row(t,l,i)))};
+if(rad.list)return draw(rad.list);
+sRB(rad.q,rad.q?undefined:rad.f).then(l=>{rad.list=l;draw(l)}).catch(e=>out.innerHTML=`<p class="sub">${esc(e.message)}</p>`)}
+
+const views={home:homeView,search:searchView,lib:libView,radio:radioView};
+function setTab(t,after){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));show(views[t],true);if(after)after()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+
+/* ---------- ayarlar ---------- */
+$('#gear').onclick=()=>{const w=document.createElement('div');
+w.append(el('<h3 style="margin-top:0">TorBox API anahtarı</h3>'));
+const i=el(`<input type="password" placeholder="API anahtarı" value="${esc(st.key)}">`);w.append(i);
+w.append(el('<p class="sub">Anahtar sadece bu telefonda saklanır. TorBox → Settings bölümünden alınır.</p>'));
+const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setTab('home');
+</script></body></html>
