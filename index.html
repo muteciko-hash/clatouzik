@@ -197,7 +197,9 @@ if(!r.ok||j.success===false)throw new Error(j.detail||j.error||'Eklenemedi ('+r.
 const sz=n=>!n?'':n>=1e9?(n/1e9).toFixed(1)+' GB':Math.round(n/1e6)+' MB';
 async function sTor(q){if(!st.key)throw new Error('Önce ⚙︎ ile TorBox anahtarını gir');
 const r=await tbf(TBS(`torrents/search/${encodeURIComponent(q)}?metadata=false&check_cache=true`),{headers:{Authorization:'Bearer '+st.key}});
-if(!r.ok)throw new Error('TorBox arama yanıt vermedi ('+r.status+'). Planın arama özelliğini desteklemiyor olabilir.');
+if(!r.ok){let tx='';try{tx=(await r.text()).replace(/\s+/g,' ').slice(0,200)}catch(e){}
+try{const jj=JSON.parse(tx);tx=jj.detail||jj.error||tx}catch(e){}
+throw new Error('Arama hatası '+r.status+(tx?': '+tx:''))}
 const j=await r.json();const a=(j.data&&j.data.torrents)||[];
 return a.slice(0,30).map(x=>({tor:1,t:x.title||x.raw_title||'Torrent',a:[x.cached?'⚡ hazır':'',sz(x.size),x.last_known_seeders!=null?x.last_known_seeders+' seed':''].filter(Boolean).join(' · '),magnet:x.magnet||('magnet:?xt=urn:btih:'+x.hash)}))}
 async function sTB(q){const l=await tbLib();const k=q.toLowerCase();return l.filter(t=>t.name.toLowerCase().includes(k)||t.files.some(f=>f.name.toLowerCase().includes(k))).map(tbAlbum)}
