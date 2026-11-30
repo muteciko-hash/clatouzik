@@ -173,12 +173,15 @@ return j.filter(s=>(s.url_resolved||'').startsWith('https')).slice(0,lim).map(to
 async function sAu(q){const r=await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=MuzikPWA&limit=20`);const j=await r.json();return(j.data||[]).map(x=>({id:'au:'+x.id,t:x.title,a:x.user&&x.user.name||'',img:x.artwork&&x.artwork['150x150']||'',au:x.id}))}
 // Jamendo
 async function sJM(q){if(!st.jam)throw new Error('Jamendo anahtarı yok (sağ üstte ⚙︎)');
-const r=await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(st.jam)}&format=json&limit=25&search=${encodeURIComponent(q)}&audioformat=mp32&imagesize=200`);
-const j=await r.json();const h=j.headers||{};
-if(h.status==='failed')throw new Error(h.error_message||'Jamendo hatası');
-const a=(j.results||[]).map(x=>({id:'jm:'+x.id,t:x.name,a:x.artist_name,img:x.image||'',url:x.audio||`https://api.jamendo.com/v3.0/tracks/file/?client_id=${encodeURIComponent(st.jam)}&id=${x.id}&action=stream&audioformat=mp32`}));
-if(!a.length)throw new Error('Jamendo boş döndü: '+JSON.stringify(h).slice(0,180));
-return a}
+const base=`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(st.jam)}&format=json&limit=25&audioformat=mp32&imagesize=200`;
+const one=async p=>{try{const j=await(await fetch(base+'&'+p)).json();const h=j.headers||{};if(h.status==='failed')return{err:h.error_message||'Jamendo hatası',r:[]};return{r:j.results||[]}}catch(e){return{err:'Jamendo’ya ulaşılamadı',r:[]}}};
+const e=encodeURIComponent(q.trim());
+const tg=q.trim().toLowerCase().split(/\s+/).map(encodeURIComponent).join('+');
+const rs=await Promise.all([`namesearch=${e}`,`search=${e}`,`tags=${tg}`,`artist_name=${e}`].map(one));
+const seen=new Set(),out=[];
+rs.forEach(x=>x.r.forEach(t=>{if(seen.has(t.id))return;seen.add(t.id);out.push({id:'jm:'+t.id,t:t.name,a:t.artist_name,img:t.image||'',url:t.audio||`https://api.jamendo.com/v3.0/tracks/file/?client_id=${encodeURIComponent(st.jam)}&id=${t.id}&action=stream&audioformat=mp32`})}));
+if(!out.length){const x=rs.find(x=>x.err);throw new Error(x?x.err:'Jamendo’da sonuç bulunamadı')}
+return out.slice(0,40)}
 // Internet Archive
 async function sIA(q){const r=await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent('('+q+') AND mediatype:audio')}&fl[]=identifier&fl[]=title&fl[]=creator&rows=20&output=json`);const j=await r.json();
 return(j.response.docs||[]).map(d=>({album:1,t:d.title||d.identifier,a:[].concat(d.creator||'Internet Archive').join(', '),img:'https://archive.org/services/img/'+d.identifier,open:()=>iaOpen(d.identifier,d.title||d.identifier)}))}
@@ -264,6 +267,20 @@ function setTab(t,after){document.querySelectorAll('#tabs button').forEach(b=>b.
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 
 /* ---------- ayarlar ---------- */
+function backupUI(){const d=document.createElement('div');
+d.append(el('<h3>Yedek</h3>'));
+d.append(el('<p class="sub">Ayarlarını ve listelerini tek bir metin olarak kopyalayıp Notlar’a kaydedebilirsin. Yeni kurulumda ya da veriler silinirse aynı metni yapıştırıp geri yüklersin. Metin API anahtarlarını da içerir, kimseyle paylaşma.</p>'));
+const ta=el('<textarea rows="5" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;border-radius:8px;border:0;background:#2a2a2a;color:#fff;padding:10px;font-size:13px;display:none" placeholder="Yedek metnini buraya yapıştır"></textarea>');
+const bar=el('<div class="bar"><button>📋 Yedeği kopyala</button><button>♻️ Geri yükle</button></div>');
+let mode='';
+bar.children[0].onclick=async()=>{mode='c';const t=JSON.stringify({v:1,key:st.key,proxy:st.proxy,jam:st.jam,pl:st.pl,recent:st.recent});ta.style.display='block';ta.value=t;ta.select();try{await navigator.clipboard.writeText(t);toast('Yedek kopyalandı. Notlar’a yapıştır')}catch(e){toast('Metni seçip elle kopyala')}};
+bar.children[1].onclick=()=>{
+if(mode!=='r'){mode='r';ta.value='';ta.style.display='block';ta.focus();toast('Yedek metnini yapıştırıp tekrar dokun');return}
+try{const o=JSON.parse(ta.value);if(!o||o.v!==1)throw 0;
+if(!confirm('Mevcut ayarlar ve listeler yedektekiyle değişsin mi?'))return;
+st.key=o.key||'';st.proxy=o.proxy||'';st.jam=o.jam||'';st.pl=o.pl||{};if(!Array.isArray(st.pl[FAV]))st.pl[FAV]=[];st.recent=o.recent||[];
+save();tbCache=null;closeSheet();toast('Geri yüklendi');if(cur)cur()}catch(e){toast('Yedek metni geçersiz')}};
+d.append(bar,ta);return d}
 $('#gear').onclick=()=>{const w=document.createElement('div');
 w.append(el('<h3 style="margin-top:0">TorBox API anahtarı</h3>'));
 const i=el(`<input type="password" placeholder="API anahtarı" value="${esc(st.key)}">`);w.append(i);
@@ -274,8 +291,9 @@ w.append(el('<p class="sub">Arama ve ekleme “Load failed” hatası verirse bu
 w.append(el('<h3>Jamendo anahtarı (client_id, isteğe bağlı)</h3>'));
 const jm=el(`<input type="text" placeholder="Jamendo client_id" value="${esc(st.jam)}" autocapitalize="off" autocorrect="off">`);w.append(jm);
 w.append(el('<p class="sub">Ücretsiz bağımsız müzik araması için. devportal.jamendo.com adresinden alınır.</p>'));
-const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();st.proxy=px.value.trim();st.jam=jm.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);sheet(w)};
+const b=el('<div class="bar"><button class="pri">Kaydet</button></div>');b.firstChild.onclick=()=>{st.key=i.value.trim();st.proxy=px.value.trim();st.jam=jm.value.trim();tbCache=null;save();closeSheet();toast('Kaydedildi');if(cur)cur()};w.append(b);w.append(backupUI());sheet(w)};
 
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTab('home');
 </script></body></html>
